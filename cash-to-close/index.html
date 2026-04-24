@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cash to Close Calculator · CT Home Loans Buyer Toolkit</title>
+<meta name="description" content="Arizona cash-to-close calculator calibrated from real closings. Low, middle, and high closing cost ranges plus total cash needed from buyer at closing.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/components.css">
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q3ME3FMRK0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Q3ME3FMRK0');
+</script>
+</head>
+<body>
+
+<div class="tk-wrap">
+
+  <div id="tk-header-mount"></div>
+  <div id="tk-sibling-mount"></div>
+
+  <div class="tk-grid">
+
+    <!-- ===== INPUTS ===== -->
+    <div>
+      <div class="tk-card">
+        <div class="tk-card-head">
+          <h2 class="tk-card-title">Loan details</h2>
+          <p class="tk-card-sub">Start with a purchase price. Other fields populate with Arizona estimates.</p>
+        </div>
+
+        <div class="tk-field">
+          <label class="tk-label" for="price">Purchase price</label>
+          <div class="tk-affix tk-affix-prefix" data-prefix="$">
+            <input class="tk-input" type="text" id="price" value="" placeholder="0" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="tk-field">
+          <label class="tk-label">Down payment</label>
+          <div style="display: flex; align-items: center; gap: var(--s-3);">
+            <input type="range" class="tk-slider" id="dpPctSlider" min="0" max="35" step="0.5" value="0" style="flex: 1;">
+            <div class="tk-affix tk-affix-suffix" data-suffix="%" style="width: 80px;">
+              <input class="tk-input" type="number" id="dpPct" min="0" max="100" step="0.5" value="0" style="padding: 8px 24px 8px 10px; font-size: 13px;">
+            </div>
+          </div>
+          <div class="tk-affix tk-affix-prefix" data-prefix="$" style="margin-top: 8px;">
+            <input class="tk-input" type="text" id="dpAmount" value="0" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="tk-field">
+          <label class="tk-label">Loan type</label>
+          <div class="tk-pills pills-3">
+            <div class="tk-pill">
+              <input type="radio" name="loanType" id="lt-conv" value="conventional" checked>
+              <label for="lt-conv">Conventional</label>
+            </div>
+            <div class="tk-pill">
+              <input type="radio" name="loanType" id="lt-fha" value="fha">
+              <label for="lt-fha">FHA</label>
+            </div>
+            <div class="tk-pill">
+              <input type="radio" name="loanType" id="lt-va" value="va">
+              <label for="lt-va">VA</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="tk-field-row">
+          <div>
+            <label class="tk-label" for="term">Loan term</label>
+            <select class="tk-select" id="term">
+              <option value="30" selected>30 years</option>
+              <option value="25">25 years</option>
+              <option value="20">20 years</option>
+              <option value="15">15 years</option>
+            </select>
+          </div>
+          <div>
+            <label class="tk-label" for="rate">Interest rate</label>
+            <div class="tk-affix tk-affix-suffix" data-suffix="%">
+              <input class="tk-input" type="number" id="rate" min="0" max="15" step="0.125" value="6.25">
+            </div>
+          </div>
+        </div>
+        <p class="tk-field-footnote" style="margin-top: -8px; margin-bottom: var(--s-4);">Rate shown is for calculator purposes only, not a quote.</p>
+
+        <div class="tk-field-row">
+          <div>
+            <label class="tk-label" for="emd">Earnest money <span class="tk-tooltip" data-tip="Deposit already paid at contract. Credits back against cash due at closing. Default is 1% of price rounded up.">i</span></label>
+            <div class="tk-affix tk-affix-prefix" data-prefix="$">
+              <input class="tk-input" type="text" id="emd" value="0" inputmode="numeric">
+            </div>
+          </div>
+          <div>
+            <label class="tk-label" for="sellerCredit">Seller credits <span class="tk-tooltip" data-tip="Concessions from seller toward buyer's closing costs. Negotiated in the contract.">i</span></label>
+            <div class="tk-affix tk-affix-prefix" data-prefix="$">
+              <input class="tk-input" type="text" id="sellerCredit" value="0" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+
+        <div class="tk-field">
+          <label class="tk-label" for="taxAnnual">Annual property taxes <span class="tk-tooltip" data-tip="Arizona uses Limited Property Value, often lower than market value. Check MLS or Maricopa County Assessor for the actual number. Default is an AZ metro estimate.">i</span></label>
+          <div class="tk-affix tk-affix-prefix" data-prefix="$">
+            <input class="tk-input" type="text" id="taxAnnual" value="0" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="tk-field-row">
+          <div>
+            <label class="tk-label" for="hoiAnnual">Insurance <span class="tk-label-hint">/ year</span></label>
+            <div class="tk-affix tk-affix-prefix" data-prefix="$">
+              <input class="tk-input" type="text" id="hoiAnnual" value="0" inputmode="numeric">
+            </div>
+          </div>
+          <div>
+            <label class="tk-label" for="hoaMonthly">HOA dues <span class="tk-label-hint">/ month</span></label>
+            <div class="tk-affix tk-affix-prefix" data-prefix="$">
+              <input class="tk-input" type="text" id="hoaMonthly" value="0" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+
+        <div class="tk-field-row" style="margin-bottom: 0;">
+          <div>
+            <label class="tk-label" for="closingDay">Closing day <span class="tk-tooltip" data-tip="Day of month closing funds. Affects prepaid interest. Later closings mean less prepaid interest.">i</span></label>
+            <input class="tk-input" type="number" id="closingDay" min="1" max="31" value="15">
+          </div>
+          <div>
+            <label class="tk-label" for="giftFunds">Gift funds <span class="tk-label-hint">optional</span></label>
+            <div class="tk-affix tk-affix-prefix" data-prefix="$">
+              <input class="tk-input" type="text" id="giftFunds" value="0" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESULTS ===== -->
+    <div class="tk-stack">
+
+      <!-- Summary tile -->
+      <div class="tk-tile-grid">
+        <div class="tk-tile-definition">
+          <div class="tk-tile-title">Your scenario</div>
+          <dl>
+            <dt>Price</dt><dd id="ye-price">$0</dd>
+            <dt>Down</dt><dd id="ye-dp">$0 (0%)</dd>
+            <dt>Loan</dt><dd id="ye-loan">$0</dd>
+            <dt>Program</dt><dd id="ye-type">30yr Conventional @ 6.25%</dd>
+          </dl>
+        </div>
+        <div class="tk-tile-right">
+          <div class="tk-tile-right-label">Estimated payment</div>
+          <div class="tk-tile-right-value" id="ye-payment">$0/mo</div>
+          <div class="tk-tile-right-sub">PITI, taxes &amp; insurance</div>
+        </div>
+      </div>
+
+      <!-- Closing costs range -->
+      <div class="tk-range-card">
+        <div class="tk-range-title">Closing costs range</div>
+        <div class="tk-range-grid">
+          <div class="tk-range-cell empty" id="cell-low">
+            <div class="tk-range-label">Low</div>
+            <div class="tk-range-amount" id="range-low">$0</div>
+          </div>
+          <div class="tk-range-divider"></div>
+          <div class="tk-range-cell center empty" id="cell-mid">
+            <div class="tk-range-label">Middle</div>
+            <div class="tk-range-amount" id="range-mid">$0</div>
+          </div>
+          <div class="tk-range-divider"></div>
+          <div class="tk-range-cell empty" id="cell-high">
+            <div class="tk-range-label">High</div>
+            <div class="tk-range-amount" id="range-high">$0</div>
+          </div>
+        </div>
+        <div class="tk-range-note" id="range-note">
+          Enter a purchase price to see estimated closing costs.
+        </div>
+      </div>
+
+      <!-- Hero: Total cash from buyer -->
+      <div class="tk-card-hero">
+        <div class="tk-card-hero-top">
+          <div>
+            <div class="tk-card-hero-eyebrow">Total funds needed</div>
+            <div class="tk-card-hero-title">Cash due from buyer at closing</div>
+            <div class="tk-card-hero-sub" id="total-buyer-sub">Enter scenario details to see the total.</div>
+          </div>
+          <div class="tk-card-hero-amount" id="total-buyer">$0</div>
+        </div>
+        <div class="tk-card-hero-footnote">
+          <strong>AZ advantage:</strong> No transfer or mortgage tax. FHA UFMIP and VA funding fees are financed into the loan, not paid at closing.
+        </div>
+      </div>
+
+      <!-- Action row -->
+      <div class="tk-action-row">
+        <button type="button" class="tk-action-card" id="openBuydown">
+          <span class="tk-action-card-icon">+</span>
+          <span class="tk-action-card-title">Add buydown cost<span id="buydown-current" style="margin-left: 6px; color: var(--teal); font-weight: 700;"></span></span>
+          <span class="tk-action-card-sub">2-1, 3-2-1, or custom</span>
+        </button>
+        <button type="button" class="tk-action-card" id="openMisc">
+          <span class="tk-action-card-icon">+</span>
+          <span class="tk-action-card-title">Add miscellaneous fees<span id="misc-current" style="margin-left: 6px; color: var(--teal); font-weight: 700;"></span></span>
+          <span class="tk-action-card-sub">Capital, points, HOA prep</span>
+        </button>
+        <button type="button" class="tk-action-card" id="emailResultsBtn">
+          <span class="tk-action-card-icon">&#9993;</span>
+          <span class="tk-action-card-title">Email my results</span>
+          <span class="tk-action-card-sub">Send estimate to any address</span>
+        </button>
+      </div>
+
+      <!-- Fee breakdown tabs -->
+      <div class="tk-tabs">
+        <div class="tk-tablist" role="tablist">
+          <button class="tk-tab" role="tab" aria-selected="true" data-panel="origination">Origination</button>
+          <button class="tk-tab" role="tab" aria-selected="false" data-panel="title">Settlement &amp; title</button>
+          <button class="tk-tab" role="tab" aria-selected="false" data-panel="thirdparty">Third-party</button>
+          <button class="tk-tab" role="tab" aria-selected="false" data-panel="govt">Taxes &amp; government</button>
+          <button class="tk-tab" role="tab" aria-selected="false" data-panel="misc">Miscellaneous</button>
+        </div>
+
+        <div class="tk-tabpanel" aria-hidden="false" id="panel-origination">
+          <div class="tk-card-head">
+            <h3 class="tk-card-title">Origination fees</h3>
+            <p class="tk-card-sub">CT Home Loans is an independent broker. Shop other Loan Estimates to compare. Prepaid interest varies with closing day and rate.</p>
+          </div>
+          <table class="tk-table">
+            <thead><tr><th>Fee</th><th>Low</th><th>Middle</th><th>High</th></tr></thead>
+            <tbody>
+              <tr><td>Appraisal <span class="tk-tooltip" data-tip="Low reflects appraisal waivers or desktop appraisals. High reflects full appraisals on higher-value properties.">i</span></td><td id="f-appr-l">$0</td><td id="f-appr-m">$0</td><td id="f-appr-h">$0</td></tr>
+              <tr><td>Credit report</td><td id="f-credit-l">$0</td><td id="f-credit-m">$0</td><td id="f-credit-h">$0</td></tr>
+              <tr><td>Flood certification</td><td id="f-flood-l">$0</td><td id="f-flood-m">$0</td><td id="f-flood-h">$0</td></tr>
+              <tr><td>Prepaid interest <span class="tk-tooltip" data-tip="Daily interest from funding through month-end. Low is 4 days, High is 25 days. Scales with your loan amount and rate.">i</span></td><td id="f-pi-l">$0</td><td id="f-pi-m">$0</td><td id="f-pi-h">$0</td></tr>
+              <tr><td>Underwriting</td><td id="f-uw-l">$0</td><td id="f-uw-m">$0</td><td id="f-uw-h">$0</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tk-tabpanel" aria-hidden="true" id="panel-title">
+          <div class="tk-card-head">
+            <h3 class="tk-card-title">Settlement &amp; title fees</h3>
+            <p class="tk-card-sub">AZ-calibrated from actual CT Home Loans closings with WFG, First American, and similar title companies.</p>
+          </div>
+          <table class="tk-table">
+            <thead><tr><th>Fee</th><th>Low</th><th>Middle</th><th>High</th></tr></thead>
+            <tbody>
+              <tr><td>Lender's title insurance</td><td id="f-lti-l">$0</td><td id="f-lti-m">$0</td><td id="f-lti-h">$0</td></tr>
+              <tr><td>Settlement / closing fee</td><td id="f-set-l">$0</td><td id="f-set-m">$0</td><td id="f-set-h">$0</td></tr>
+              <tr><td>Notary / signing fee</td><td id="f-not-l">$0</td><td id="f-not-m">$0</td><td id="f-not-h">$0</td></tr>
+              <tr><td>Endorsements, CPL, recording service</td><td id="f-end-l">$0</td><td id="f-end-m">$0</td><td id="f-end-h">$0</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tk-tabpanel" aria-hidden="true" id="panel-thirdparty">
+          <div class="tk-card-head">
+            <h3 class="tk-card-title">Third-party &amp; insurance</h3>
+            <p class="tk-card-sub">Home warranty is typically seller-paid in AZ. HOA transfer fees apply only if the property has an HOA.</p>
+          </div>
+          <table class="tk-table">
+            <thead><tr><th>Fee</th><th>Low</th><th>Middle</th><th>High</th></tr></thead>
+            <tbody>
+              <tr><td>HOI premium (12 mo. prepaid)</td><td id="f-hoi-l">$0</td><td id="f-hoi-m">$0</td><td id="f-hoi-h">$0</td></tr>
+              <tr><td>HOI escrow cushion (3 mo.)</td><td id="f-hoiesc-l">$0</td><td id="f-hoiesc-m">$0</td><td id="f-hoiesc-h">$0</td></tr>
+              <tr><td>HOA transfer / setup</td><td id="f-hoa-l">$0</td><td id="f-hoa-m">$0</td><td id="f-hoa-h">$0</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tk-tabpanel" aria-hidden="true" id="panel-govt">
+          <div class="tk-card-head">
+            <h3 class="tk-card-title">Taxes &amp; government fees</h3>
+            <p class="tk-card-sub">Arizona has no real estate transfer tax or mortgage tax. Recording is a flat fee.</p>
+          </div>
+          <table class="tk-table">
+            <thead><tr><th>Fee</th><th>Low</th><th>Middle</th><th>High</th></tr></thead>
+            <tbody>
+              <tr><td>Property tax escrow (initial)</td><td id="f-tax-l">$0</td><td id="f-tax-m">$0</td><td id="f-tax-h">$0</td></tr>
+              <tr><td>Recording fee</td><td id="f-rec-l">$0</td><td id="f-rec-m">$0</td><td id="f-rec-h">$0</td></tr>
+              <tr><td>Transfer &amp; stamp taxes <span class="tk-tooltip" data-tip="Arizona does not impose a real estate transfer tax or mortgage recording tax. This is a major AZ advantage over most states.">i</span></td><td>$0</td><td>$0</td><td>$0</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tk-tabpanel" aria-hidden="true" id="panel-misc">
+          <div class="tk-card-head">
+            <h3 class="tk-card-title">Miscellaneous fees</h3>
+            <p class="tk-card-sub">Enter any deal-specific costs. These are added to the buyer's cash at closing.</p>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px var(--s-4); margin-bottom: var(--s-3);">
+            <div>
+              <label class="tk-label" for="miscCapital">Capital improvement fee</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="miscCapital" value="0" inputmode="numeric">
+              </div>
+            </div>
+            <div>
+              <label class="tk-label" for="miscPoints">Loan discount points</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="miscPoints" value="0" inputmode="numeric">
+              </div>
+            </div>
+            <div>
+              <label class="tk-label" for="miscRec">Recreation pass fee</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="miscRec" value="0" inputmode="numeric">
+              </div>
+            </div>
+            <div>
+              <label class="tk-label" for="miscHoaDoc">HOA doc prep fee</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="miscHoaDoc" value="0" inputmode="numeric">
+              </div>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label class="tk-label" for="miscOther">Other fee</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="miscOther" value="0" inputmode="numeric">
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding-top: var(--s-3); border-top: 1px solid var(--line); font-family: var(--font-sans); font-size: 13px; font-weight: 600; color: var(--navy);">
+            <span>Total miscellaneous fees</span>
+            <span style="font-variant-numeric: tabular-nums;" id="misc-total">$0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tk-cta-row">
+        <a class="tk-btn tk-btn-primary" href="mailto:chris@cthomeloans.net?subject=Pre-Qualification%20Request">Get pre-qualified</a>
+        <button class="tk-btn tk-btn-secondary" onclick="window.print()">Print / save as PDF</button>
+      </div>
+
+      <div id="tk-disclaimer-mount"></div>
+    </div>
+
+  </div>
+
+  <div id="tk-footer-mount"></div>
+
+</div>
+
+<!-- Buydown modal -->
+<div class="tk-modal-backdrop" id="buydownModal" role="dialog" aria-modal="true">
+  <div class="tk-modal">
+    <div class="tk-modal-head">
+      <h3 class="tk-modal-title">Add buydown cost</h3>
+      <button class="tk-modal-close" data-close-modal="buydownModal" aria-label="Close">&times;</button>
+    </div>
+    <p class="tk-modal-body">Enter the total buydown cost from the offer. This will be added to the buyer's closing costs. If the seller is paying the buydown, also add it to seller credits on the main form.</p>
+    <div class="tk-field">
+      <label class="tk-label" for="buydownAmount">Buydown cost</label>
+      <div class="tk-affix tk-affix-prefix" data-prefix="$">
+        <input class="tk-input" type="text" id="buydownAmount" value="0" inputmode="numeric" autocomplete="off">
+      </div>
+    </div>
+    <a class="tk-modal-link" href="/buydown/" id="buydownToolLink">Calculate exact buydown cost with the CT buydown calculator &rarr;</a>
+    <div class="tk-modal-actions">
+      <button class="tk-btn tk-btn-ghost" id="clearBuydown">Clear</button>
+      <button class="tk-btn tk-btn-primary" id="applyBuydown">Apply buydown</button>
+    </div>
+  </div>
+</div>
+
+<!-- Email modal -->
+<div class="tk-modal-backdrop" id="emailModal" role="dialog" aria-modal="true">
+  <div class="tk-modal">
+    <div class="tk-modal-head">
+      <h3 class="tk-modal-title">Email my results</h3>
+      <button class="tk-modal-close" data-close-modal="emailModal" aria-label="Close">&times;</button>
+    </div>
+    <p class="tk-modal-body">Enter an email address. Your default email client will open with the full estimate populated, ready to send.</p>
+    <div class="tk-field">
+      <label class="tk-label" for="emailTo">Send to</label>
+      <input class="tk-input" type="email" id="emailTo" placeholder="name@example.com" autocomplete="email">
+    </div>
+    <div class="tk-field">
+      <label class="tk-label" for="emailName">Your name <span class="tk-label-hint">optional</span></label>
+      <input class="tk-input" type="text" id="emailName" placeholder="Jane Buyer" autocomplete="name">
+    </div>
+    <div class="tk-modal-success" id="emailSuccess">Your email client should open with the estimate ready to send.</div>
+    <div class="tk-modal-actions">
+      <button class="tk-btn tk-btn-ghost" data-close-modal="emailModal">Cancel</button>
+      <button class="tk-btn tk-btn-primary" id="sendEmailBtn">Open email</button>
+    </div>
+  </div>
+</div>
+
+<script src="/shared/handoff.js"></script>
+<script src="/shared/chrome.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  CTChrome.mountAll('cash-to-close');
+
+  // ============================================================
+  // Helpers
+  // ============================================================
+  const $ = id => document.getElementById(id);
+
+  const fmt = n => {
+    if (!isFinite(n)) return '$0';
+    const r = Math.round(n);
+    return (r < 0 ? '−$' : '$') + Math.abs(r).toLocaleString();
+  };
+
+  const parseMoney = v => {
+    if (typeof v === 'number') return v;
+    if (!v) return 0;
+    const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+    return isNaN(n) ? 0 : n;
+  };
+
+  const formatMoneyInput = el => {
+    const n = parseMoney(el.value);
+    el.value = n ? n.toLocaleString() : '0';
+  };
+
+  // ============================================================
+  // Fee models (from v3, preserved verbatim)
+  // ============================================================
+  const FEES = {
+    appraisal:    { low: 275,  mid: 550,  high: 850 },
+    credit:       { low: 86,   mid: 135,  high: 340 },
+    flood:        { low: 7,    mid: 9,    high: 12 },
+    underwriting: { low: 806,  mid: 1195, high: 1800 },
+    mers:         { low: 25,   mid: 25,   high: 25 },
+    taxService:   { low: 81,   mid: 85,   high: 100 },
+    notary:       { low: 125,  mid: 175,  high: 250 }
+  };
+
+  function lendersTitle(loanAmount) {
+    if (loanAmount <= 0) return { low: 0, mid: 0, high: 0 };
+    let mid;
+    if (loanAmount <= 250000) mid = 1400;
+    else if (loanAmount <= 400000) mid = 1700 + (loanAmount - 250000) * 0.0030;
+    else if (loanAmount <= 600000) mid = 2150 + (loanAmount - 400000) * 0.0025;
+    else if (loanAmount <= 1000000) mid = 2650 + (loanAmount - 600000) * 0.0020;
+    else mid = 3450 + (loanAmount - 1000000) * 0.0015;
+    return { low: mid * 0.82, mid: mid, high: mid * 1.15 };
+  }
+
+  const settlementFee = () => ({ low: 900, mid: 1156, high: 1350 });
+  const endorsements = () => ({ low: 125, mid: 200, high: 325 });
+  const recording = () => ({ low: 30, mid: 62, high: 90 });
+
+  function prepaidInterest(loanAmount, rate, closingDay) {
+    if (loanAmount <= 0 || rate <= 0) return { low: 0, mid: 0, high: 0 };
+    const daily = (loanAmount * rate / 100) / 365;
+    const daysMid = Math.max(1, 30 - closingDay + 1);
+    return {
+      low:  daily * 4,
+      mid:  daily * daysMid,
+      high: daily * 25
+    };
+  }
+
+  function hoiPremium(hoiAnnual) {
+    if (hoiAnnual <= 0) return { low: 0, mid: 0, high: 0 };
+    return { low: hoiAnnual * 0.85, mid: hoiAnnual, high: hoiAnnual * 1.15 };
+  }
+
+  function hoiEscrow(hoiAnnual) {
+    if (hoiAnnual <= 0) return { low: 0, mid: 0, high: 0 };
+    const monthly = hoiAnnual / 12;
+    return { low: monthly * 2, mid: monthly * 3, high: monthly * 4 };
+  }
+
+  function taxEscrow(annualTax) {
+    if (annualTax <= 0) return { low: 0, mid: 0, high: 0 };
+    const monthly = annualTax / 12;
+    return { low: monthly * 2, mid: monthly * 4, high: monthly * 6 };
+  }
+
+  function hoaSetup(hoaMonthly) {
+    if (hoaMonthly <= 0) return { low: 0, mid: 0, high: 0 };
+    return { low: 200, mid: 400, high: 700 };
+  }
+
+  function sumRange(...items) {
+    return items.reduce((acc, r) => ({
+      low: acc.low + r.low,
+      mid: acc.mid + r.mid,
+      high: acc.high + r.high
+    }), { low: 0, mid: 0, high: 0 });
+  }
+
+  // ============================================================
+  // Monthly payment calcs
+  // ============================================================
+  function monthlyMI(loanType, loanAmount, ltv) {
+    if (loanType === 'fha') return (loanAmount * 0.0055) / 12;
+    if (loanType === 'conventional' && ltv > 80) {
+      let rate;
+      if (ltv >= 95) rate = 0.0075;
+      else if (ltv >= 90) rate = 0.0055;
+      else if (ltv >= 85) rate = 0.004;
+      else rate = 0.0025;
+      return (loanAmount * rate) / 12;
+    }
+    return 0;
+  }
+
+  function calcPI(loanAmount, rate, termYears) {
+    if (loanAmount <= 0) return 0;
+    const r = rate / 100 / 12;
+    const n = termYears * 12;
+    if (r === 0) return loanAmount / n;
+    return loanAmount * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+  }
+
+  // ============================================================
+  // AZ defaults (preserved verbatim from v3)
+  // ============================================================
+  function estimateHOI(homeValue) {
+    if (homeValue <= 0) return 0;
+    if (homeValue <= 400000) return 1500;
+    if (homeValue <= 600000) return Math.round(1500 + (homeValue - 400000) * (500 / 200000));
+    if (homeValue <= 800000) return Math.round(2000 + (homeValue - 600000) * (600 / 200000));
+    if (homeValue <= 1000000) return Math.round(2600 + (homeValue - 800000) * (600 / 200000));
+    return Math.round(3200 + (homeValue - 1000000) * 0.0025);
+  }
+
+  function estimateTax(homeValue) {
+    if (homeValue <= 0) return 0;
+    let rate;
+    if (homeValue <= 400000) rate = 0.0040;
+    else if (homeValue <= 600000) rate = 0.0042;
+    else if (homeValue <= 800000) rate = 0.0045;
+    else if (homeValue <= 1200000) rate = 0.0048;
+    else rate = 0.0052;
+    return Math.round(homeValue * rate / 50) * 50;
+  }
+
+  // ============================================================
+  // DP sync
+  // ============================================================
+  function syncDpFromPct() {
+    const price = parseMoney($('price').value);
+    const pct = parseFloat($('dpPct').value) || 0;
+    $('dpAmount').value = Math.round(price * pct / 100).toLocaleString();
+    $('dpPctSlider').value = Math.min(35, pct);
+  }
+
+  function syncDpFromAmount() {
+    const price = parseMoney($('price').value);
+    const amount = parseMoney($('dpAmount').value);
+    const pct = price > 0 ? (amount / price * 100) : 0;
+    $('dpPct').value = pct.toFixed(1);
+    $('dpPctSlider').value = Math.min(35, pct);
+  }
+
+  function syncDpFromSlider() {
+    $('dpPct').value = $('dpPctSlider').value;
+    syncDpFromPct();
+  }
+
+  // ============================================================
+  // State
+  // ============================================================
+  let buydownCost = 0;
+  const touched = { hoiAnnual: false, taxAnnual: false, emd: false };
+
+  function getMiscTotal() {
+    return parseMoney($('miscCapital').value) +
+           parseMoney($('miscPoints').value) +
+           parseMoney($('miscRec').value) +
+           parseMoney($('miscHoaDoc').value) +
+           parseMoney($('miscOther').value);
+  }
+
+  // ============================================================
+  // Core calc
+  // ============================================================
+  function calculate() {
+    const price = parseMoney($('price').value);
+    const hasPrice = price > 0;
+
+    const dpAmount = parseMoney($('dpAmount').value);
+    const loanAmount = Math.max(0, price - dpAmount);
+    const ltv = price > 0 ? (loanAmount / price * 100) : 0;
+    const loanType = document.querySelector('input[name="loanType"]:checked').value;
+    const termYears = parseInt($('term').value);
+    const rate = parseFloat($('rate').value) || 0;
+    const emd = parseMoney($('emd').value);
+    const sellerCredit = parseMoney($('sellerCredit').value);
+    const giftFunds = parseMoney($('giftFunds').value);
+    const annualTax = parseMoney($('taxAnnual').value);
+    const hoiAnnual = parseMoney($('hoiAnnual').value);
+    const hoaMonthly = parseMoney($('hoaMonthly').value);
+    const closingDay = Math.min(31, Math.max(1, parseInt($('closingDay').value) || 15));
+    const miscTotal = getMiscTotal();
+
+    const zero = { low: 0, mid: 0, high: 0 };
+    const hasLoan = loanAmount > 0;
+
+    const appraisal = hasPrice ? FEES.appraisal : zero;
+    const credit    = hasPrice ? FEES.credit : zero;
+    const flood     = hasPrice ? FEES.flood : zero;
+    const uw        = hasPrice ? FEES.underwriting : zero;
+    const mers      = hasPrice ? FEES.mers : zero;
+    const taxSvc    = hasPrice ? FEES.taxService : zero;
+
+    const lti       = lendersTitle(loanAmount);
+    const settlement = hasLoan ? settlementFee() : zero;
+    const endo      = hasLoan ? endorsements() : zero;
+    const notary    = hasLoan ? FEES.notary : zero;
+    const rec       = hasLoan ? recording() : zero;
+
+    const prepaidInt = prepaidInterest(loanAmount, rate, closingDay);
+    const hoiPrem    = hoiPremium(hoiAnnual);
+    const hoiEsc     = hoiEscrow(hoiAnnual);
+    const taxEsc     = taxEscrow(annualTax);
+    const hoaFees    = hoaSetup(hoaMonthly);
+
+    const originationTotal = sumRange(appraisal, credit, flood, uw, mers, taxSvc, prepaidInt);
+    const titleTotal       = sumRange(lti, settlement, endo, notary);
+    const thirdPartyTotal  = sumRange(hoiPrem, hoiEsc, hoaFees);
+    const govtTotal        = sumRange(taxEsc, rec);
+    const miscRange = { low: miscTotal, mid: miscTotal, high: miscTotal };
+
+    const total = sumRange(originationTotal, titleTotal, thirdPartyTotal, govtTotal, miscRange);
+
+    const totalBuyer = hasPrice
+      ? (dpAmount + total.mid + buydownCost - emd - sellerCredit - giftFunds)
+      : 0;
+
+    const pi = calcPI(loanAmount, rate, termYears);
+    const monthlyTax = annualTax / 12;
+    const monthlyHoi = hoiAnnual / 12;
+    const mi = monthlyMI(loanType, loanAmount, ltv);
+    const pitiTotal = pi + monthlyTax + monthlyHoi + mi + hoaMonthly;
+
+    // Render scenario summary
+    $('ye-price').textContent = fmt(price);
+    $('ye-dp').textContent = fmt(dpAmount) + ' (' + (price > 0 ? (dpAmount/price*100).toFixed(1) : '0') + '%)';
+    $('ye-loan').textContent = fmt(loanAmount);
+    const typeLabel = { conventional: 'Conventional', fha: 'FHA', va: 'VA' }[loanType];
+    $('ye-type').textContent = termYears + 'yr ' + typeLabel + ' @ ' + rate + '%';
+    $('ye-payment').textContent = fmt(pitiTotal) + '/mo';
+
+    // Render range
+    $('range-low').textContent = fmt(total.low);
+    $('range-mid').textContent = fmt(total.mid);
+    $('range-high').textContent = fmt(total.high);
+    ['cell-low', 'cell-mid', 'cell-high'].forEach(id => {
+      $(id).classList.toggle('empty', !hasPrice);
+    });
+    $('range-note').textContent = hasPrice
+      ? 'Range reflects variation in title, origination, insurance, and appraisal. Includes prepaid interest, first-year insurance, and escrow setup.'
+      : 'Enter a purchase price to see estimated closing costs.';
+
+    // Render total hero
+    $('total-buyer').textContent = fmt(totalBuyer);
+    if (hasPrice) {
+      let parts = ['down payment', 'middle closing costs'];
+      if (buydownCost > 0) parts.push('buydown');
+      if (miscTotal > 0) parts.push('misc fees');
+      let credits = [];
+      if (emd > 0) credits.push('earnest money');
+      if (sellerCredit > 0) credits.push('seller credits');
+      if (giftFunds > 0) credits.push('gift funds');
+      let sub = parts.join(' + ');
+      if (credits.length) sub += ' − ' + credits.join(', ');
+      $('total-buyer-sub').textContent = sub;
+    } else {
+      $('total-buyer-sub').textContent = 'Enter scenario details to see the total.';
+    }
+
+    // Action card indicators
+    $('buydown-current').textContent = buydownCost > 0 ? '(' + fmt(buydownCost) + ')' : '';
+    $('misc-current').textContent = miscTotal > 0 ? '(' + fmt(miscTotal) + ')' : '';
+    $('misc-total').textContent = fmt(miscTotal);
+
+    // Render breakdown tables
+    setFee('f-appr', appraisal);
+    setFee('f-credit', credit);
+    setFee('f-flood', flood);
+    setFee('f-pi', prepaidInt);
+    setFee('f-uw', uw);
+    setFee('f-lti', lti);
+    setFee('f-set', settlement);
+    setFee('f-not', notary);
+    setFee('f-end', endo);
+    setFee('f-hoi', hoiPrem);
+    setFee('f-hoiesc', hoiEsc);
+    setFee('f-hoa', hoaFees);
+    setFee('f-tax', taxEsc);
+    setFee('f-rec', rec);
+
+    // Update buydown tool link with current state
+    const state = {
+      price: Math.round(price),
+      loan: Math.round(loanAmount),
+      rate: rate
+    };
+    $('buydownToolLink').href = CTHandoff.siblingUrlWithState('/buydown/', state);
+  }
+
+  function setFee(prefix, range) {
+    const l = $(prefix + '-l'), m = $(prefix + '-m'), h = $(prefix + '-h');
+    if (l) { l.textContent = fmt(range.low); l.className = range.low === 0 ? 'zero' : ''; }
+    if (m) { m.textContent = fmt(range.mid); m.className = range.mid === 0 ? 'zero' : ''; }
+    if (h) { h.textContent = fmt(range.high); h.className = range.high === 0 ? 'zero' : ''; }
+  }
+
+  // ============================================================
+  // Events
+  // ============================================================
+  const debounce = (fn, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
+  const recalc = debounce(calculate, 60);
+
+  ['price', 'dpAmount', 'emd', 'sellerCredit', 'giftFunds',
+   'hoaMonthly', 'taxAnnual', 'hoiAnnual',
+   'miscCapital', 'miscPoints', 'miscRec', 'miscHoaDoc', 'miscOther'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      if (id === 'price') {
+        const val = parseMoney(el.value);
+        if (val > 0) {
+          if (!touched.hoiAnnual) $('hoiAnnual').value = estimateHOI(val).toLocaleString();
+          if (!touched.taxAnnual) $('taxAnnual').value = estimateTax(val).toLocaleString();
+          if (parseMoney($('emd').value) === 0 && !touched.emd) {
+            const emdDefault = Math.ceil(val * 0.01 / 1000) * 1000;
+            $('emd').value = emdDefault.toLocaleString();
+          }
+        } else {
+          if (!touched.hoiAnnual) $('hoiAnnual').value = '0';
+          if (!touched.taxAnnual) $('taxAnnual').value = '0';
+        }
+        syncDpFromPct();
+      }
+      if (id === 'dpAmount') syncDpFromAmount();
+      if (id === 'hoiAnnual') touched.hoiAnnual = true;
+      if (id === 'taxAnnual') touched.taxAnnual = true;
+      if (id === 'emd') touched.emd = true;
+      recalc();
+    });
+    el.addEventListener('blur', () => formatMoneyInput(el));
+  });
+
+  $('dpPct').addEventListener('input', () => { syncDpFromPct(); recalc(); });
+  $('dpPctSlider').addEventListener('input', () => { syncDpFromSlider(); recalc(); });
+
+  ['rate', 'term', 'closingDay'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('input', recalc);
+  });
+
+  document.querySelectorAll('input[name="loanType"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const type = el.value;
+      if (type === 'va') {
+        $('dpPct').value = '0';
+        syncDpFromPct();
+      } else if (type === 'fha') {
+        if (parseFloat($('dpPct').value) > 10) {
+          $('dpPct').value = '3.5';
+          syncDpFromPct();
+        }
+      }
+      recalc();
+    });
+  });
+
+  // ============================================================
+  // Tabs
+  // ============================================================
+  function activateTab(panelId) {
+    document.querySelectorAll('.tk-tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+    document.querySelectorAll('.tk-tabpanel').forEach(p => p.setAttribute('aria-hidden', 'true'));
+    const tab = document.querySelector(`[data-panel="${panelId}"]`);
+    if (tab) tab.setAttribute('aria-selected', 'true');
+    const panel = $('panel-' + panelId);
+    if (panel) {
+      panel.setAttribute('aria-hidden', 'false');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  document.querySelectorAll('.tk-tab').forEach(tab => {
+    tab.addEventListener('click', () => activateTab(tab.dataset.panel));
+  });
+
+  // ============================================================
+  // Modals
+  // ============================================================
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll('.tk-modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', e => {
+      if (e.target === bd) bd.classList.remove('open');
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.tk-modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  // Buydown modal
+  $('openBuydown').addEventListener('click', () => {
+    $('buydownAmount').value = buydownCost > 0 ? buydownCost.toLocaleString() : '0';
+    openModal('buydownModal');
+    setTimeout(() => $('buydownAmount').focus(), 50);
+  });
+
+  $('applyBuydown').addEventListener('click', () => {
+    buydownCost = parseMoney($('buydownAmount').value);
+    closeModal('buydownModal');
+    calculate();
+  });
+
+  $('clearBuydown').addEventListener('click', () => {
+    buydownCost = 0;
+    $('buydownAmount').value = '0';
+    closeModal('buydownModal');
+    calculate();
+  });
+
+  // Misc tab
+  $('openMisc').addEventListener('click', () => activateTab('misc'));
+
+  // ============================================================
+  // Email modal
+  // ============================================================
+  $('emailResultsBtn').addEventListener('click', () => {
+    if (parseMoney($('price').value) <= 0) {
+      alert('Enter a purchase price first.');
+      return;
+    }
+    $('emailSuccess').classList.remove('show');
+    openModal('emailModal');
+    setTimeout(() => $('emailTo').focus(), 50);
+  });
+
+  $('sendEmailBtn').addEventListener('click', () => {
+    const emailTo = $('emailTo').value.trim();
+    const emailName = $('emailName').value.trim();
+    if (!emailTo) {
+      $('emailTo').focus();
+      return;
+    }
+
+    const price = parseMoney($('price').value);
+    const dpAmount = parseMoney($('dpAmount').value);
+    const dpPct = price > 0 ? (dpAmount / price * 100).toFixed(1) : '0';
+    const loanAmount = Math.max(0, price - dpAmount);
+    const rate = $('rate').value;
+    const term = $('term').value;
+    const loanType = document.querySelector('input[name="loanType"]:checked').value;
+    const typeLabel = { conventional: 'Conventional', fha: 'FHA', va: 'VA' }[loanType];
+
+    const rangeLow = $('range-low').textContent;
+    const rangeMid = $('range-mid').textContent;
+    const rangeHigh = $('range-high').textContent;
+    const totalBuyer = $('total-buyer').textContent;
+    const payment = $('ye-payment').textContent;
+    const taxAnnual = parseMoney($('taxAnnual').value);
+    const hoiAnnual = parseMoney($('hoiAnnual').value);
+    const emd = parseMoney($('emd').value);
+    const sellerCredit = parseMoney($('sellerCredit').value);
+    const miscTotal = getMiscTotal();
+
+    const greeting = emailName ? 'Hi ' + emailName + ',' : 'Hi,';
+    const subject = 'Arizona Cash to Close estimate: ' + fmt(price) + ' purchase';
+
+    let body = greeting + '\n\n';
+    body += 'Here is your estimated cash to close for an Arizona home purchase, from the CT Home Loans calculator.\n\n';
+    body += '--- SCENARIO ---\n';
+    body += 'Purchase price:    ' + fmt(price) + '\n';
+    body += 'Down payment:      ' + fmt(dpAmount) + ' (' + dpPct + '%)\n';
+    body += 'Loan amount:       ' + fmt(loanAmount) + '\n';
+    body += 'Program:           ' + term + 'yr ' + typeLabel + ' @ ' + rate + '%\n';
+    body += 'Annual taxes:      ' + fmt(taxAnnual) + '\n';
+    body += 'Annual insurance:  ' + fmt(hoiAnnual) + '\n\n';
+    body += '--- CLOSING COSTS RANGE ---\n';
+    body += 'Low:    ' + rangeLow + '\n';
+    body += 'Middle: ' + rangeMid + '\n';
+    body += 'High:   ' + rangeHigh + '\n\n';
+    body += '--- CASH DUE FROM BUYER AT CLOSING ---\n';
+    body += totalBuyer + '\n';
+    body += '(Includes down payment, middle closing costs';
+    if (buydownCost > 0) body += ', buydown cost ' + fmt(buydownCost);
+    if (miscTotal > 0) body += ', misc fees ' + fmt(miscTotal);
+    body += ')';
+    if (emd > 0 || sellerCredit > 0) {
+      body += '\nCredits applied: ';
+      const c = [];
+      if (emd > 0) c.push('earnest money ' + fmt(emd));
+      if (sellerCredit > 0) c.push('seller credits ' + fmt(sellerCredit));
+      body += c.join(', ');
+    }
+    body += '\n\n--- ESTIMATED MONTHLY PAYMENT ---\n';
+    body += payment + ' (PITI, taxes & insurance)\n\n';
+    body += '--- NEXT STEPS ---\n';
+    body += 'Interest rate shown is for calculation purposes only, not a quote.\n';
+    body += 'For a personalized Loan Estimate, contact:\n\n';
+    body += 'Chris Theall, Broker Owner\n';
+    body += 'CT Home Loans | NMLS #392202\n';
+    body += 'chris@cthomeloans.net | 602-492-3304\n';
+    body += 'https://www.cthomeloans.net\n\n';
+    body += 'CT Home Loans NMLS #2257290. Equal Housing Opportunity.\n';
+
+    const mailto = 'mailto:' + encodeURIComponent(emailTo) +
+                   '?subject=' + encodeURIComponent(subject) +
+                   '&body=' + encodeURIComponent(body) +
+                   '&cc=' + encodeURIComponent('chris@cthomeloans.net');
+
+    window.location.href = mailto;
+    $('emailSuccess').classList.add('show');
+    setTimeout(() => closeModal('emailModal'), 1800);
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'email_results', { tool: 'cash-to-close' });
+    }
+  });
+
+  // ============================================================
+  // Prefill from URL
+  // ============================================================
+  function prefillFromUrl() {
+    const price = CTHandoff.getNum('price');
+    const down = CTHandoff.getNum('down');
+    const loan = CTHandoff.getNum('loan');
+    const rate = CTHandoff.getNum('rate');
+    const term = CTHandoff.getNum('term');
+    const buydown = CTHandoff.getNum('buydown');
+    const loantype = CTHandoff.getStr('loantype');
+
+    if (price > 0) {
+      $('price').value = price.toLocaleString();
+      // Trigger the auto-populate for tax/HOI/EMD
+      if (!touched.hoiAnnual) $('hoiAnnual').value = estimateHOI(price).toLocaleString();
+      if (!touched.taxAnnual) $('taxAnnual').value = estimateTax(price).toLocaleString();
+      if (!touched.emd) {
+        const emdDefault = Math.ceil(price * 0.01 / 1000) * 1000;
+        $('emd').value = emdDefault.toLocaleString();
+      }
+    }
+
+    if (down > 0) {
+      $('dpAmount').value = down.toLocaleString();
+      syncDpFromAmount();
+    } else if (loan > 0 && price > 0) {
+      const downAmt = Math.max(0, price - loan);
+      $('dpAmount').value = downAmt.toLocaleString();
+      syncDpFromAmount();
+    }
+
+    if (rate > 0) $('rate').value = rate;
+    if (term > 0) $('term').value = term;
+    if (loantype === 'fha' || loantype === 'va' || loantype === 'conventional') {
+      const el = document.querySelector(`input[name="loanType"][value="${loantype}"]`);
+      if (el) el.checked = true;
+    }
+    if (buydown > 0) buydownCost = buydown;
+  }
+
+  // ============================================================
+  // Init
+  // ============================================================
+  prefillFromUrl();
+  calculate();
+})();
+</script>
+
+</body>
+</html>

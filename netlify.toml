@@ -1,0 +1,43 @@
+[build]
+  functions = "netlify/functions"
+  publish = "."
+
+# Pretty URLs: /affordability/ instead of /affordability/index.html
+[[redirects]]
+  from = "/affordability"
+  to = "/affordability/"
+  status = 301
+
+[[redirects]]
+  from = "/cash-to-close"
+  to = "/cash-to-close/"
+  status = 301
+
+[[redirects]]
+  from = "/buydown"
+  to = "/buydown/"
+  status = 301
+
+# Backward compatibility: old Zillow bot URL paths still work
+# (Anyone who bookmarked the old calc-cthomeloans.netlify.app lands on Affordability)
+[[redirects]]
+  from = "/income-needed"
+  to = "/affordability/"
+  status = 301
+
+# Cache policy - shared assets can cache aggressively, HTML stays fresh
+[[headers]]
+  for = "/shared/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# rates.json updates often - don't cache
+[[headers]]
+  for = "/rates.json"
+  [headers.values]
+    Cache-Control = "public, max-age=300"

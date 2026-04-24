@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Affordability Calculator · CT Home Loans Buyer Toolkit</title>
+<meta name="description" content="Paste a Zillow listing or enter a home price and see the annual income needed to qualify. Live rate presets, DTI calculations, and guidance to lower the income required.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/components.css">
+
+<style>
+  /* Tool-specific refinements on top of shared components */
+  .aff-url-row {
+    display: flex;
+    gap: 8px;
+  }
+  .aff-url-row .tk-input { flex: 1; }
+  .aff-url-row .tk-btn { flex: 0 0 auto; }
+
+  .aff-fetch-msg {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin-top: 6px;
+    min-height: 14px;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+  }
+  .aff-fetch-msg.ok { color: var(--ok-text); }
+  .aff-fetch-msg.err { color: var(--warn-text); }
+  .aff-fetch-msg.loading { color: var(--ink-mute); }
+
+  .aff-pulled-pill {
+    display: none;
+    margin-top: 10px;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-radius: var(--r-md);
+    padding: 10px 14px;
+  }
+  .aff-pulled-pill.show { display: block; }
+  .aff-pulled-addr {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+  .aff-pulled-detail {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.01em;
+    margin-bottom: 2px;
+  }
+  .aff-pulled-data {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ok-text);
+    letter-spacing: 0.01em;
+  }
+
+  .aff-down-hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin-top: 6px;
+    min-height: 14px;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    color: var(--ink-mute);
+  }
+  .aff-down-hint.good { color: var(--ok-text); }
+  .aff-down-hint.warn { color: var(--warn-text); }
+  .aff-down-hint.info { color: var(--info-text); }
+
+  /* Rate section */
+  .aff-rate-box {
+    background: var(--surface-warm);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: var(--s-4) var(--s-4);
+    margin-top: var(--s-4);
+  }
+
+  .aff-rate-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .aff-rate-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+  }
+
+  .aff-rate-value {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
+  }
+
+  .aff-rate-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-ghost);
+    margin-top: 2px;
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .aff-rate-presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .aff-preset {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    padding: 5px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-full);
+    background: var(--surface-paper);
+    cursor: pointer;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    transition: all var(--t-fast);
+    font-weight: 500;
+  }
+
+  .aff-preset:hover {
+    border-color: var(--teal);
+    color: var(--ink);
+  }
+
+  .aff-preset.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  .aff-rate-source {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-ghost);
+    letter-spacing: 0.01em;
+    line-height: 1.5;
+  }
+
+  .aff-rate-disclaimer {
+    font-family: var(--font-serif);
+    font-size: 11px;
+    color: var(--ink-mute);
+    margin-top: 8px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* Breakdown rows */
+  .aff-breakdown {
+    background: var(--surface-paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+  }
+
+  .aff-brow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line-subtle);
+    font-family: var(--font-sans);
+  }
+
+  .aff-brow:last-child { border-bottom: none; }
+
+  .aff-brow.sub {
+    background: var(--surface-warm);
+    font-weight: 600;
+  }
+
+  .aff-brow-label { color: var(--ink-mute); }
+  .aff-brow.sub .aff-brow-label { color: var(--navy); }
+
+  .aff-brow-value {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aff-brow.sub .aff-brow-value {
+    color: var(--navy);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  /* Guidance tips */
+  .aff-tip {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+
+  .aff-tip.upgrade {
+    border-color: var(--ok-border);
+    background: var(--ok-bg);
+  }
+
+  .aff-tip.nudge {
+    border-color: var(--warn-border);
+    background: var(--warn-bg);
+  }
+
+  .aff-tip-head {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+    letter-spacing: -0.005em;
+  }
+
+  .aff-tip-body {
+    font-family: var(--font-serif);
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin: 0 0 6px;
+  }
+
+  .aff-tip-save {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ok-text);
+    letter-spacing: 0.01em;
+  }
+
+  .aff-loan-tag {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: var(--r-full);
+    margin-top: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .aff-loan-tag.conv { background: var(--ok-bg); color: var(--ok-text); }
+  .aff-loan-tag.fha { background: var(--info-bg); color: var(--info-text); }
+  .aff-loan-tag.jumbo { background: var(--danger-bg); color: var(--danger-text); }
+
+  .aff-update-note {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--teal);
+    text-align: center;
+    margin-top: var(--s-3);
+    min-height: 14px;
+  }
+
+  .aff-subsection-head {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: var(--s-3);
+  }
+</style>
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q3ME3FMRK0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Q3ME3FMRK0');
+</script>
+</head>
+<body>
+
+<div class="tk-wrap">
+
+  <div id="tk-header-mount"></div>
+  <div id="tk-sibling-mount"></div>
+
+  <div class="tk-grid">
+
+    <!-- ===== INPUTS ===== -->
+    <div>
+      <div class="tk-card">
+        <div class="tk-card-head">
+          <h2 class="tk-card-title">Home &amp; loan details</h2>
+          <p class="tk-card-sub">Paste a Zillow URL or type a price. All fields populate automatically.</p>
+        </div>
+
+        <div class="tk-field">
+          <label class="tk-label" for="url-or-price">Zillow listing or home price</label>
+          <div class="aff-url-row">
+            <input class="tk-input" type="text" id="url-or-price" placeholder="zillow.com/... or $500,000" oninput="onUrlOrPriceInput()" onkeydown="if(event.key==='Enter')handleUrlOrPrice()">
+            <button class="tk-btn tk-btn-secondary" id="pull-btn" onclick="handleUrlOrPrice()" type="button">Enter</button>
+          </div>
+          <div class="aff-fetch-msg" id="fetch-msg"></div>
+          <div class="aff-pulled-pill" id="pulled-pill">
+            <div class="aff-pulled-addr" id="pulled-addr"></div>
+            <div class="aff-pulled-detail" id="pulled-detail"></div>
+            <div class="aff-pulled-data" id="pulled-data"></div>
+          </div>
+        </div>
+
+        <div class="tk-field">
+          <label class="tk-label" for="downamt">Down payment amount</label>
+          <div class="tk-affix tk-affix-prefix" data-prefix="$">
+            <input class="tk-input" type="text" id="downamt" placeholder="0" oninput="onDownInput()" onkeydown="if(event.key==='Enter')calculate()" inputmode="numeric">
+          </div>
+          <div class="aff-down-hint" id="down-hint"></div>
+        </div>
+
+        <div class="tk-field-row">
+          <div>
+            <label class="tk-label" for="loantype">Loan type</label>
+            <select class="tk-select" id="loantype" onchange="onLoanTypeChange()">
+              <option value="conv">Conventional</option>
+              <option value="fha">FHA</option>
+              <option value="jumbo">Jumbo</option>
+            </select>
+          </div>
+          <div>
+            <label class="tk-label" for="state">State</label>
+            <select class="tk-select" id="state" onchange="recalcIfShown()">
+              <option value="AZ">AZ</option>
+              <option value="AL">AL</option><option value="AK">AK</option><option value="AR">AR</option>
+              <option value="CA">CA</option><option value="CO">CO</option><option value="CT">CT</option><option value="DE">DE</option>
+              <option value="FL">FL</option><option value="GA">GA</option><option value="HI">HI</option><option value="ID">ID</option>
+              <option value="IL">IL</option><option value="IN">IN</option><option value="IA">IA</option><option value="KS">KS</option>
+              <option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option><option value="MD">MD</option>
+              <option value="MA">MA</option><option value="MI">MI</option><option value="MN">MN</option><option value="MS">MS</option>
+              <option value="MO">MO</option><option value="MT">MT</option><option value="NE">NE</option><option value="NV">NV</option>
+              <option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option><option value="NY">NY</option>
+              <option value="NC">NC</option><option value="ND">ND</option><option value="OH">OH</option><option value="OK">OK</option>
+              <option value="OR">OR</option><option value="PA">PA</option><option value="RI">RI</option><option value="SC">SC</option>
+              <option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option><option value="UT">UT</option>
+              <option value="VT">VT</option><option value="VA">VA</option><option value="WA">WA</option><option value="WV">WV</option>
+              <option value="WI">WI</option><option value="WY">WY</option><option value="DC">DC</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="aff-rate-box">
+          <div class="aff-rate-top">
+            <span class="aff-rate-label">Interest rate</span>
+            <span class="aff-rate-value" id="rate-display">6.000%</span>
+          </div>
+          <input type="range" class="tk-slider" id="rate-slider" min="500" max="800" value="600" step="12.5" oninput="onSliderInput()">
+          <div class="aff-rate-scale"><span>5.000%</span><span>8.000%</span></div>
+          <div class="aff-rate-presets">
+            <button type="button" class="aff-preset" id="preset-freddie" onclick="applyPreset('freddie')">Freddie Mac</button>
+            <button type="button" class="aff-preset" id="preset-mnd-conv" onclick="applyPreset('mnd-conv')">MND Conv</button>
+            <button type="button" class="aff-preset" id="preset-mnd-fha" onclick="applyPreset('mnd-fha')">MND FHA</button>
+            <button type="button" class="aff-preset" id="preset-mnd-jumbo" onclick="applyPreset('mnd-jumbo')">MND Jumbo</button>
+            <button type="button" class="aff-preset" id="preset-zillow-conv" onclick="applyPreset('zillow-conv')">Zillow Conv</button>
+            <button type="button" class="aff-preset" id="preset-zillow-fha" onclick="applyPreset('zillow-fha')">Zillow FHA</button>
+          </div>
+          <div class="aff-rate-source" id="rate-source">Loading live rates...</div>
+          <div class="aff-rate-disclaimer">Rate shown is for calculator purposes only, not a quote. Published third-party averages for reference.</div>
+        </div>
+
+        <div style="margin-top: var(--s-5);">
+          <button class="tk-btn tk-btn-primary" style="width: 100%; padding: 14px;" onclick="calculate()" type="button">Calculate income needed</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESULTS ===== -->
+    <div class="tk-stack">
+
+      <!-- Empty state -->
+      <div id="emptyState" class="tk-empty">
+        <div class="tk-empty-title">Enter a home price and down payment.</div>
+        <p class="tk-empty-body">Annual income needed to qualify, payment breakdown, and ways to lower the required income will appear here.</p>
+      </div>
+
+      <!-- Results (hidden until calc) -->
+      <div id="results" style="display: none;" class="tk-stack">
+
+        <!-- Hero: income needed -->
+        <div class="tk-card-hero">
+          <div class="tk-card-hero-top">
+            <div>
+              <div class="tk-card-hero-eyebrow">Annual income needed</div>
+              <div class="tk-card-hero-title">To qualify for this home</div>
+              <div class="tk-card-hero-sub" id="r-mo">$0 / month gross</div>
+              <span class="aff-loan-tag" id="r-tag"></span>
+            </div>
+            <div class="tk-card-hero-amount" id="r-income">$0</div>
+          </div>
+          <div class="tk-card-hero-footnote" id="r-binding">
+            Income required reflects housing payment and monthly debt obligations.
+          </div>
+        </div>
+
+        <!-- Action row -->
+        <div class="tk-action-row">
+          <a class="tk-action-card" id="sendToCashClose" href="/cash-to-close/">
+            <span class="tk-action-card-icon">&rarr;</span>
+            <span class="tk-action-card-title">See cash to close</span>
+            <span class="tk-action-card-sub">Closing costs &amp; total funds</span>
+          </a>
+          <a class="tk-action-card" id="sendToBuydown" href="/buydown/">
+            <span class="tk-action-card-icon">&rarr;</span>
+            <span class="tk-action-card-title">Explore a buydown</span>
+            <span class="tk-action-card-sub">Lower Year 1 payment</span>
+          </a>
+          <button type="button" class="tk-action-card" id="emailResultsBtn">
+            <span class="tk-action-card-icon">&#9993;</span>
+            <span class="tk-action-card-title">Email my results</span>
+            <span class="tk-action-card-sub">Send estimate to any address</span>
+          </button>
+        </div>
+
+        <!-- Payment breakdown -->
+        <div class="tk-card">
+          <div class="tk-card-head">
+            <h3 class="tk-card-title">Payment breakdown</h3>
+            <p class="tk-card-sub">Monthly housing cost used in the income calculation.</p>
+          </div>
+          <div class="aff-breakdown" id="r-breakdown"></div>
+        </div>
+
+        <!-- Guidance -->
+        <div id="r-guidance-wrap" class="tk-card" style="display: none;">
+          <div class="tk-card-head">
+            <h3 class="tk-card-title">Ways to lower the income required</h3>
+            <p class="tk-card-sub">Scenarios that could reduce the qualifying income.</p>
+          </div>
+          <div id="r-guidance"></div>
+        </div>
+
+        <!-- Refine -->
+        <div class="tk-card">
+          <div class="tk-card-head">
+            <h3 class="tk-card-title">Refine your estimate</h3>
+            <p class="tk-card-sub">Have monthly debts or an HOA? The income needed updates automatically.</p>
+          </div>
+
+          <div class="tk-field-row">
+            <div>
+              <label class="tk-label" for="car">Car payment(s)</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="car" placeholder="0" oninput="recalcIfShown()" inputmode="numeric">
+              </div>
+            </div>
+            <div>
+              <label class="tk-label" for="student">Student loans</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="student" placeholder="0" oninput="recalcIfShown()" inputmode="numeric">
+              </div>
+            </div>
+          </div>
+
+          <div class="tk-field-row">
+            <div>
+              <label class="tk-label" for="cc">Credit card minimums</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="cc" placeholder="0" oninput="recalcIfShown()" inputmode="numeric">
+              </div>
+            </div>
+            <div>
+              <label class="tk-label" for="other">Other monthly debt</label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="other" placeholder="0" oninput="recalcIfShown()" inputmode="numeric">
+              </div>
+            </div>
+          </div>
+
+          <div class="tk-field-row">
+            <div>
+              <label class="tk-label" for="hoa">HOA <span class="tk-label-hint">monthly</span></label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="hoa" placeholder="0" oninput="recalcIfShown()" inputmode="numeric">
+              </div>
+            </div>
+            <div>
+              <label class="tk-label" for="tax-override">Tax override <span class="tk-label-hint">annual</span></label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="tax-override" placeholder="auto" oninput="recalcIfShown()" inputmode="numeric">
+              </div>
+            </div>
+          </div>
+
+          <div class="tk-field-row">
+            <div>
+              <label class="tk-label" for="ins-override">Insurance override <span class="tk-label-hint">annual</span></label>
+              <div class="tk-affix tk-affix-prefix" data-prefix="$">
+                <input class="tk-input" type="text" id="ins-override" placeholder="auto" oninput="recalcIfShown()" inputmode="numeric">
+              </div>
+            </div>
+            <div>
+              <label class="tk-label" for="credit">Credit score <span class="tk-tooltip" data-tip="Affects the interest rate and mortgage insurance rate. Higher scores qualify for better terms.">i</span></label>
+              <select class="tk-select" id="credit" onchange="recalcIfShown()">
+                <option value="780">780+ exceptional</option>
+                <option value="760">760–779 excellent</option>
+                <option value="740">740–759 very good</option>
+                <option value="720">720–739 good</option>
+                <option value="700" selected>700–719 average</option>
+                <option value="680">680–699 fair</option>
+                <option value="660">660–679 below avg</option>
+                <option value="640">640–659 poor</option>
+                <option value="620">620–639 min conv</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="aff-update-note" id="update-note"></div>
+        </div>
+
+      </div>
+
+      <div class="tk-cta-row">
+        <a class="tk-btn tk-btn-primary" href="mailto:chris@cthomeloans.net?subject=Pre-Qualification%20Request">Get pre-qualified</a>
+        <button class="tk-btn tk-btn-secondary" onclick="window.print()">Print / save as PDF</button>
+      </div>
+
+      <div id="tk-disclaimer-mount"></div>
+    </div>
+
+  </div>
+
+  <div id="tk-footer-mount"></div>
+
+</div>
+
+<!-- Email modal -->
+<div class="tk-modal-backdrop" id="emailModal" role="dialog" aria-modal="true">
+  <div class="tk-modal">
+    <div class="tk-modal-head">
+      <h3 class="tk-modal-title">Email my results</h3>
+      <button class="tk-modal-close" data-close-modal="emailModal" aria-label="Close">&times;</button>
+    </div>
+    <p class="tk-modal-body">Enter an email address. Your default email client will open with the full estimate populated, ready to send.</p>
+    <div class="tk-field">
+      <label class="tk-label" for="emailTo">Send to</label>
+      <input class="tk-input" type="email" id="emailTo" placeholder="name@example.com" autocomplete="email">
+    </div>
+    <div class="tk-field">
+      <label class="tk-label" for="emailName">Your name <span class="tk-label-hint">optional</span></label>
+      <input class="tk-input" type="text" id="emailName" placeholder="Jane Buyer" autocomplete="name">
+    </div>
+    <div class="tk-modal-success" id="emailSuccess">Your email client should open with the estimate ready to send.</div>
+    <div class="tk-modal-actions">
+      <button class="tk-btn tk-btn-ghost" data-close-modal="emailModal">Cancel</button>
+      <button class="tk-btn tk-btn-primary" id="sendEmailBtn">Open email</button>
+    </div>
+  </div>
+</div>
+
+<script src="/shared/handoff.js"></script>
+<script src="/shared/chrome.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  CTChrome.mountAll('affordability');
+
+  // ============================================================
+  // Constants - preserved verbatim from original Zillow bot
+  // ============================================================
+  let RATES_FILE = { freddie_conv: null, mnd_conv: null, mnd_fha: null, mnd_jumbo: null, as_of: null };
+  const LIMITS = { standard: 832750, high: 1249125 };
+  const STATE_HOI = {AL:0.006,AK:0.005,AZ:0.004,AR:0.007,CA:0.004,CO:0.005,CT:0.005,DE:0.004,FL:0.011,GA:0.006,HI:0.003,ID:0.004,IL:0.005,IN:0.005,IA:0.005,KS:0.006,KY:0.006,LA:0.012,ME:0.004,MD:0.005,MA:0.004,MI:0.005,MN:0.005,MS:0.009,MO:0.006,MT:0.004,NE:0.007,NV:0.004,NH:0.004,NJ:0.005,NM:0.005,NY:0.005,NC:0.006,ND:0.005,OH:0.005,OK:0.008,OR:0.004,PA:0.005,RI:0.005,SC:0.008,SD:0.006,TN:0.006,TX:0.008,UT:0.004,VT:0.005,VA:0.005,WA:0.004,WV:0.006,WI:0.005,WY:0.004,DC:0.004};
+  const STATE_TAX = {AL:0.0040,AK:0.0103,AZ:0.0062,AR:0.0054,CA:0.0077,CO:0.0050,CT:0.0163,DE:0.0049,FL:0.0080,GA:0.0081,HI:0.0027,ID:0.0043,IL:0.0196,IN:0.0073,IA:0.0131,KS:0.0123,KY:0.0073,LA:0.0055,ME:0.0109,MD:0.0099,MA:0.0117,MI:0.0154,MN:0.0105,MS:0.0065,MO:0.0099,MT:0.0083,NE:0.0163,NV:0.0053,NH:0.0186,NJ:0.0235,NM:0.0055,NY:0.0172,NC:0.0077,ND:0.0099,OH:0.0153,OK:0.0085,OR:0.0097,PA:0.0153,RI:0.0153,SC:0.0057,SD:0.0117,TN:0.0068,TX:0.0175,UT:0.0058,VT:0.0188,VA:0.0080,WA:0.0093,WV:0.0058,WI:0.0168,WY:0.0057,DC:0.0065};
+  const CONV_MI = [{fico:780,rate:0.0025},{fico:760,rate:0.0026},{fico:740,rate:0.0036},{fico:720,rate:0.0045},{fico:700,rate:0.0054},{fico:680,rate:0.0071},{fico:660,rate:0.0095},{fico:640,rate:0.0110},{fico:620,rate:0.0125}];
+  let LIVE_RATES = { conv: null, fha: null, jumbo: null, zillowAsOf: null };
+  let PULLED = { price: 0, zpid: null, taxYr: null, hoaMo: null, state: null };
+  let activePreset = null;
+  let exactPresetRate = null;
+
+  // ============================================================
+  // Core functions - preserved verbatim
+  // ============================================================
+  function getConvMI(f){for(let i=0;i<CONV_MI.length;i++)if(f>=CONV_MI[i].fico)return CONV_MI[i].rate;return 0.0125;}
+  function getFHAMIP(loan,ltv){if(loan>726200)return ltv>0.95?0.0075:0.0070;return ltv>0.95?0.0055:0.0050;}
+  function getDTI(t){if(t==='fha')return{f:0.47,b:0.53};if(t==='jumbo')return{f:0.42,b:0.45};return{f:0.50,b:0.50};}
+  function pm(s){if(!s&&s!==0)return 0;return parseFloat(String(s).replace(/[$,\s]/g,''))||0;}
+  function fmt(n){return'$'+Math.round(n).toLocaleString();}
+  function fmtP(n){return(n*100).toFixed(2)+'%';}
+  function pmt(r,n,pv){const mr=r/100/12;return pv*(mr*Math.pow(1+mr,n))/(Math.pow(1+mr,n)-1);}
+  function isUrl(s){return s.includes('zillow.com');}
+  function sliderToRate(v){return parseFloat((v/100).toFixed(3));}
+  function rateToSlider(r){const snapped=Math.round(r/0.125)*0.125;return Math.min(800,Math.max(500,Math.round(snapped*100)));}
+
+  window.onSliderInput = function() {
+    exactPresetRate = null;
+    const rate = sliderToRate(parseFloat(document.getElementById('rate-slider').value));
+    document.getElementById('rate-display').textContent = rate.toFixed(3) + '%';
+    setActivePreset(null);
+    document.getElementById('rate-source').textContent = 'Custom rate - drag to adjust';
+    recalcIfShown();
+  };
+
+  function getSelectedRate() {
+    if (exactPresetRate !== null) return exactPresetRate;
+    return sliderToRate(parseFloat(document.getElementById('rate-slider').value));
+  }
+
+  function setSliderRate(rate, presetId, sourceText) {
+    exactPresetRate = rate;
+    const v = rateToSlider(rate);
+    document.getElementById('rate-slider').value = v;
+    document.getElementById('rate-display').textContent = rate.toFixed(3) + '%';
+    if (sourceText) document.getElementById('rate-source').textContent = sourceText;
+    setActivePreset(presetId);
+    recalcIfShown();
+  }
+
+  function setActivePreset(id) {
+    activePreset = id;
+    document.querySelectorAll('.aff-preset').forEach(b => b.classList.remove('active'));
+    if (id) { const el = document.getElementById('preset-' + id); if (el) el.classList.add('active'); }
+  }
+
+  window.applyPreset = function(id) {
+    const src = document.getElementById('rate-source');
+    const asOf = RATES_FILE.as_of || '';
+    if (id === 'freddie') {
+      const r = RATES_FILE.freddie_conv;
+      if (r) setSliderRate(r, 'freddie', `Freddie Mac PMMS 30yr conventional · ${asOf} · freddiemac.com/pmms`);
+      else src.textContent = 'Freddie Mac rate not available';
+    } else if (id === 'mnd-conv') {
+      if (RATES_FILE.mnd_conv) setSliderRate(RATES_FILE.mnd_conv, 'mnd-conv', `Mortgage News Daily 30yr conventional · ${asOf} · mortgagenewsdaily.com`);
+      else src.textContent = 'MND rate not available';
+    } else if (id === 'mnd-fha') {
+      if (RATES_FILE.mnd_fha) setSliderRate(RATES_FILE.mnd_fha, 'mnd-fha', `Mortgage News Daily 30yr FHA · ${asOf} · mortgagenewsdaily.com`);
+      else src.textContent = 'MND FHA rate not available';
+    } else if (id === 'mnd-jumbo') {
+      if (RATES_FILE.mnd_jumbo) setSliderRate(RATES_FILE.mnd_jumbo, 'mnd-jumbo', `Mortgage News Daily 30yr jumbo · ${asOf} · mortgagenewsdaily.com`);
+      else src.textContent = 'MND jumbo rate not available';
+    } else if (id === 'zillow-conv') {
+      if (LIVE_RATES.conv) setSliderRate(LIVE_RATES.conv, 'zillow-conv', `Zillow 30yr conventional · ${LIVE_RATES.zillowAsOf || 'live'} · zillow.com`);
+      else src.textContent = 'Zillow rate not loaded - try again shortly';
+    } else if (id === 'zillow-fha') {
+      if (LIVE_RATES.fha) setSliderRate(LIVE_RATES.fha, 'zillow-fha', `Zillow 30yr FHA · ${LIVE_RATES.zillowAsOf || 'live'} · zillow.com`);
+      else src.textContent = 'Zillow FHA rate not loaded - try again shortly';
+    }
+  };
+
+  window.onLoanTypeChange = function() {
+    const t = document.getElementById('loantype').value;
+    if (t === 'fha') { if (LIVE_RATES.fha) applyPreset('zillow-fha'); else if (RATES_FILE.mnd_fha) applyPreset('mnd-fha'); }
+    else if (t === 'jumbo') { if (RATES_FILE.mnd_jumbo) applyPreset('mnd-jumbo'); }
+    else if (RATES_FILE.mnd_conv) applyPreset('mnd-conv');
+    recalcIfShown();
+  };
+
+  async function fetchLiveRates() {
+    try {
+      const r = await fetch('/rates.json');
+      if (r.ok) {
+        const d = await r.json();
+        RATES_FILE = d;
+        if (d.mnd_conv) document.getElementById('preset-mnd-conv').textContent = `MND Conv ${parseFloat(d.mnd_conv).toFixed(3)}%`;
+        if (d.mnd_fha) document.getElementById('preset-mnd-fha').textContent = `MND FHA ${parseFloat(d.mnd_fha).toFixed(3)}%`;
+        if (d.mnd_jumbo) document.getElementById('preset-mnd-jumbo').textContent = `MND Jumbo ${parseFloat(d.mnd_jumbo).toFixed(3)}%`;
+        if (d.freddie_conv) document.getElementById('preset-freddie').textContent = `Freddie Mac ${parseFloat(d.freddie_conv).toFixed(3)}%`;
+        if (d.mnd_conv) setSliderRate(parseFloat(d.mnd_conv), 'mnd-conv', `Mortgage News Daily 30yr conventional · ${d.as_of || ''} · mortgagenewsdaily.com`);
+      }
+    } catch (e) {}
+
+    try {
+      const resp = await fetch('/.netlify/functions/zillow-rates');
+      if (resp.ok) {
+        const d = await resp.json();
+        const conv = d['30_Year_Fixed_Conforming'];
+        const fha = d['30_Year_FHA'];
+        const jumbo = d['30_Year_Jumbo_(Non_Conforming)'];
+        if (conv) LIVE_RATES.conv = parseFloat(conv.rate);
+        if (fha) LIVE_RATES.fha = parseFloat(fha.rate);
+        if (jumbo) LIVE_RATES.jumbo = parseFloat(jumbo.rate);
+        if (conv && conv.datePriced) {
+          const dt = new Date(conv.datePriced);
+          LIVE_RATES.zillowAsOf = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        if (LIVE_RATES.conv) document.getElementById('preset-zillow-conv').textContent = `Zillow Conv ${LIVE_RATES.conv.toFixed(3)}%`;
+        if (LIVE_RATES.fha) document.getElementById('preset-zillow-fha').textContent = `Zillow FHA ${LIVE_RATES.fha.toFixed(3)}%`;
+      }
+    } catch (e) {}
+  }
+
+  window.onUrlOrPriceInput = function() {
+    const v = document.getElementById('url-or-price').value.trim();
+    document.getElementById('pull-btn').textContent = isUrl(v) ? 'Pull' : 'Enter';
+  };
+
+  window.handleUrlOrPrice = async function() {
+    const v = document.getElementById('url-or-price').value.trim();
+    if (!v) return;
+    if (isUrl(v)) { await fetchZillow(v); }
+    else {
+      const p = pm(v);
+      if (p > 0) {
+        PULLED.price = p;
+        document.getElementById('fetch-msg').className = 'aff-fetch-msg ok';
+        document.getElementById('fetch-msg').textContent = 'Price set to ' + fmt(p) + '. Now enter your down payment.';
+      } else {
+        document.getElementById('fetch-msg').className = 'aff-fetch-msg err';
+        document.getElementById('fetch-msg').textContent = 'Enter a valid price or paste a Zillow URL.';
+      }
+    }
+    onDownInput();
+  };
+
+  async function fetchZillow(url) {
+    const msg = document.getElementById('fetch-msg');
+    const btn = document.getElementById('pull-btn');
+    const pill = document.getElementById('pulled-pill');
+    btn.textContent = 'Pulling...';
+    msg.className = 'aff-fetch-msg loading';
+    msg.textContent = 'Fetching listing data...';
+    pill.classList.remove('show');
+
+    try {
+      const r1 = await fetch(`/.netlify/functions/zillow-listing?url=${encodeURIComponent(url)}`);
+      if (!r1.ok) throw new Error('api');
+      const d1 = await r1.json();
+      if (!d1 || d1.message === 'You are not subscribed to this API.') throw new Error('sub');
+
+      const price = d1.Price || d1.zestimate || 0;
+      const zpid = d1.PropertyZPID || null;
+      const addr = d1.PropertyAddress || {};
+      const state = addr.state || '';
+
+      if (price > 0) { PULLED.price = price; document.getElementById('url-or-price').value = fmt(price); }
+      if (zpid) PULLED.zpid = zpid;
+      if (state) { PULLED.state = state; document.getElementById('state').value = state; }
+
+      const addrLine = [addr.streetAddress, addr.city, addr.state, addr.zipcode].filter(Boolean).join(', ');
+      const meta = [d1.Bedrooms && d1.Bedrooms + ' bed', d1.Bathrooms && d1.Bathrooms + ' bath', d1['Area(sqft)'] && Number(d1['Area(sqft)']).toLocaleString() + ' sqft', d1.yearBuilt && 'built ' + d1.yearBuilt].filter(Boolean).join(' · ');
+      document.getElementById('pulled-addr').textContent = addrLine || 'Address pulled';
+      document.getElementById('pulled-detail').textContent = meta + (price ? ' · ' + fmt(price) : '');
+      document.getElementById('pulled-data').textContent = 'Fetching tax & HOA data...';
+      pill.classList.add('show');
+      msg.className = 'aff-fetch-msg ok';
+      msg.textContent = 'Listing pulled. Enter your down payment below.';
+
+      if (zpid) {
+        try {
+          const r2 = await fetch(`/.netlify/functions/zillow-tax?zpid=${zpid}`);
+          if (r2.ok) {
+            const d2 = await r2.json();
+            const history = d2.taxHistory || [];
+            const recent = history.find(h => h.taxPaid && parseFloat(h.taxPaid) > 0);
+            const dataPoints = [];
+            if (recent) {
+              PULLED.taxYr = parseFloat(recent.taxPaid);
+              const taxYear = recent.time ? new Date(recent.time).getFullYear() : '';
+              dataPoints.push(`Tax: ${fmt(PULLED.taxYr)}/yr ${taxYear ? '(' + taxYear + ')' : ''} · ${fmt(PULLED.taxYr / 12)}/mo`);
+            }
+            if (dataPoints.length > 0) {
+              document.getElementById('pulled-data').textContent = 'From listing: ' + dataPoints.join(' · ');
+            } else {
+              document.getElementById('pulled-data').textContent = 'Tax history not available - using state avg. Override below if you know it.';
+            }
+          }
+        } catch (e) {
+          document.getElementById('pulled-data').textContent = 'Could not fetch tax data - using state avg. Override below if needed.';
+        }
+      }
+      onDownInput();
+    } catch (e) {
+      pill.classList.remove('show');
+      msg.className = 'aff-fetch-msg err';
+      msg.textContent = e.message === 'sub' ? 'API subscription issue - enter price manually.' : 'Could not pull listing - enter the price manually below.';
+      document.getElementById('url-or-price').value = '';
+      document.getElementById('url-or-price').placeholder = 'Type a home price, e.g. $450,000';
+    }
+    btn.textContent = 'Enter';
+  }
+
+  function getPrice() {
+    const raw = document.getElementById('url-or-price').value.trim();
+    if (!isUrl(raw)) { const p = pm(raw); if (p > 0) return p; }
+    return PULLED.price || 0;
+  }
+
+  window.onDownInput = function() {
+    const price = getPrice();
+    const down = pm(document.getElementById('downamt').value);
+    const hint = document.getElementById('down-hint');
+    if (!price || !down) { hint.textContent = ''; hint.className = 'aff-down-hint'; return; }
+    if (down >= price) { hint.className = 'aff-down-hint warn'; hint.textContent = 'Must be less than home price.'; return; }
+    const pct = down / price, ltv = 1 - pct, loan = price - down;
+    let msg = fmtP(pct) + ' down · LTV ' + fmtP(ltv) + ' · loan ' + fmt(loan);
+    hint.className = 'aff-down-hint';
+    if (pct < 0.03) { hint.className = 'aff-down-hint warn'; msg += ' · below 3% minimum'; }
+    else if (pct < 0.035) { hint.className = 'aff-down-hint warn'; msg += ' · conv only (need 3.5% for FHA)'; }
+    else if (pct >= 0.20) { hint.className = 'aff-down-hint good'; msg += ' · no MI required'; }
+    else hint.className = 'aff-down-hint info';
+    if (loan > LIMITS.standard) { document.getElementById('loantype').value = 'jumbo'; msg += ' · auto-set to jumbo'; }
+    hint.textContent = msg;
+  };
+
+  function calcAll() {
+    const price = getPrice();
+    const downAmt = pm(document.getElementById('downamt').value);
+    if (!price || !downAmt || downAmt >= price) return null;
+    const loantype = document.getElementById('loantype').value;
+    const state = document.getElementById('state').value || 'AZ';
+    const fico = parseInt(document.getElementById('credit').value || '700');
+    const rate = getSelectedRate();
+    const taxOverride = pm(document.getElementById('tax-override').value);
+    const insOverride = pm(document.getElementById('ins-override').value);
+    const taxYr = taxOverride || (PULLED.taxYr || Math.round(price * (STATE_TAX[state] || 0.01)));
+    const insYr = insOverride || (Math.max(800, Math.round(price * (STATE_HOI[state] || 0.005))));
+    const hoaMo = pm(document.getElementById('hoa').value) || (PULLED.hoaMo || 0);
+    const debtMo = pm(document.getElementById('car').value) + pm(document.getElementById('student').value) + pm(document.getElementById('cc').value) + pm(document.getElementById('other').value);
+    const loan = price - downAmt, ltv = loan / price, pct = downAmt / price;
+    const effType = loan > LIMITS.standard ? 'jumbo' : loantype;
+    const pi = pmt(rate, 360, loan);
+    const taxMo = taxYr / 12, insMo = insYr / 12;
+    let miMo = 0;
+    if (effType === 'fha') miMo = Math.round(loan * getFHAMIP(loan, ltv) / 12);
+    else if (effType === 'conv' && ltv > 0.80) miMo = Math.round(loan * getConvMI(fico) / 12);
+    const housing = pi + taxMo + insMo + miMo + hoaMo;
+    const total = housing + debtMo;
+    const dti = getDTI(effType);
+    const incFront = (housing / dti.f) * 12, incBack = (total / dti.b) * 12;
+    const incNeeded = Math.max(incFront, incBack);
+    const binding = incNeeded === incBack ? 'back' : 'front';
+    const taxSource = taxOverride ? 'your override' : PULLED.taxYr ? 'Zillow listing' : 'state avg';
+    const insSource = insOverride ? 'your override' : 'state avg';
+    return { price, downAmt, loan, ltv, pct, rate, pi, taxMo, insMo, miMo, hoaMo, housing, total, dti, incFront, incBack, incNeeded, binding, effType, isJumbo: loan > LIMITS.standard, fico, debtMo, state, taxYr, insYr, taxSource, insSource };
+  }
+
+  function buildGuidance(s) {
+    const tips = [];
+    const loantype = document.getElementById('loantype').value;
+    const pct = s.downAmt / s.price;
+    function calcWith(price, downAmt, ltype, fico, taxYr, insYr, hoaMo, debtMo) {
+      const loan = price - downAmt, ltv = loan / price;
+      const effType = loan > LIMITS.standard ? 'jumbo' : ltype;
+      const rate = getSelectedRate();
+      const pi = pmt(rate, 360, loan);
+      let miMo = 0;
+      if (effType === 'fha') miMo = Math.round(loan * getFHAMIP(loan, ltv) / 12);
+      else if (effType === 'conv' && ltv > 0.80) miMo = Math.round(loan * getConvMI(fico) / 12);
+      const housing = pi + taxYr / 12 + insYr / 12 + miMo + hoaMo;
+      const total = housing + debtMo;
+      const dti = getDTI(effType);
+      return Math.max((housing / dti.f) * 12, (total / dti.b) * 12);
+    }
+    if (loantype === 'conv' && pct >= 0.03 && pct < 0.035) {
+      const fhaDown = Math.ceil(s.price * 0.035);
+      const extra = fhaDown - s.downAmt;
+      const inc2 = calcWith(s.price, fhaDown, 'fha', s.fico, s.taxYr, s.insYr, s.hoaMo, s.debtMo);
+      const saving = s.incNeeded - inc2;
+      tips.push({ type: 'upgrade', head: `Add ${fmt(extra)} more down to unlock FHA`, body: `3.5% down qualifies for FHA with a higher back-end DTI limit (53%) — more income flexibility.`, save: saving > 0 ? `Income needed drops to ${fmt(inc2)}/yr` : null });
+    }
+    if (loantype === 'fha' && pct >= 0.035 && pct < 0.10) {
+      const d10 = Math.ceil(s.price * 0.10);
+      const extra = d10 - s.downAmt;
+      tips.push({ type: 'upgrade', head: `Add ${fmt(extra)} more down so FHA MIP cancels after 11 years`, body: `With 10%+ down your FHA mortgage insurance drops off after 11 years instead of lasting the life of the loan.`, save: null });
+    }
+    if (s.miMo > 0 && loantype !== 'fha') {
+      const d20 = Math.ceil(s.price * 0.20);
+      if (d20 > s.downAmt) {
+        const extra = d20 - s.downAmt;
+        const inc2 = calcWith(s.price, d20, loantype, s.fico, s.taxYr, s.insYr, s.hoaMo, s.debtMo);
+        const saving = s.incNeeded - inc2;
+        if (saving > 500) tips.push({ type: 'upgrade', head: `Add ${fmt(extra)} more down to eliminate PMI (${fmt(s.miMo)}/mo)`, body: `20% down removes conventional PMI entirely. At FICO ${s.fico} your PMI rate is ${fmtP(getConvMI(s.fico))} annually.`, save: `Income needed: ${fmt(inc2)}/yr — saves ${fmt(saving)}/yr` });
+      }
+    }
+    if (s.binding === 'back' && s.debtMo > 0) {
+      const targetDebt = (s.incNeeded / 12 * s.dti.b) - s.housing;
+      const toElim = Math.round(s.debtMo - targetDebt);
+      if (toElim > 100) tips.push({ type: 'nudge', head: `Pay off ${fmt(toElim)}/mo in debts before closing`, body: `Your back-end DTI is the binding constraint. Reducing monthly debt obligations by this amount would lower the required income.`, save: null });
+    }
+    return tips;
+  }
+
+  window.recalcIfShown = function() {
+    if (document.getElementById('results').style.display !== 'none') { renderResults(true); }
+    onDownInput();
+  };
+
+  window.calculate = function() {
+    const price = getPrice();
+    if (!price || price < 50000) {
+      document.getElementById('fetch-msg').className = 'aff-fetch-msg err';
+      document.getElementById('fetch-msg').textContent = 'Enter a price or paste a Zillow URL first.';
+      return;
+    }
+    const down = pm(document.getElementById('downamt').value);
+    if (!down || down <= 0) {
+      document.getElementById('down-hint').className = 'aff-down-hint warn';
+      document.getElementById('down-hint').textContent = 'Enter your down payment amount.';
+      return;
+    }
+    if (down >= price) {
+      document.getElementById('down-hint').className = 'aff-down-hint warn';
+      document.getElementById('down-hint').textContent = 'Down payment must be less than home price.';
+      return;
+    }
+    renderResults(false);
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'calculate', { tool: 'affordability' });
+    }
+  };
+
+  function renderResults(isUpdate) {
+    const s = calcAll();
+    if (!s) return;
+    const typeLabels = { conv: 'Conventional', fha: 'FHA', jumbo: 'Jumbo' };
+    const typeTags = { conv: 'conv', fha: 'fha', jumbo: 'jumbo' };
+    const bindingNote = s.binding === 'back'
+      ? 'Income required is driven by your total monthly debt obligations.'
+      : 'Income required is driven by the housing payment itself.';
+
+    document.getElementById('r-income').textContent = fmt(s.incNeeded);
+    document.getElementById('r-mo').textContent = fmt(s.incNeeded / 12) + ' / month gross';
+    const tag = document.getElementById('r-tag');
+    tag.textContent = typeLabels[s.effType] + (s.isJumbo && document.getElementById('loantype').value !== 'jumbo' ? ' — auto jumbo' : '');
+    tag.className = 'aff-loan-tag ' + typeTags[s.effType];
+
+    document.getElementById('r-binding').textContent = bindingNote;
+
+    document.getElementById('r-breakdown').innerHTML = `
+      <div class="aff-brow"><span class="aff-brow-label">Home price</span><span class="aff-brow-value">${fmt(s.price)}</span></div>
+      <div class="aff-brow"><span class="aff-brow-label">Down payment</span><span class="aff-brow-value">${fmt(s.downAmt)} (${fmtP(s.pct)})</span></div>
+      <div class="aff-brow"><span class="aff-brow-label">Loan amount</span><span class="aff-brow-value">${fmt(s.loan)}</span></div>
+      <div class="aff-brow"><span class="aff-brow-label">Interest rate</span><span class="aff-brow-value">${s.rate.toFixed(3)}%</span></div>
+      <div class="aff-brow"><span class="aff-brow-label">Principal + interest</span><span class="aff-brow-value">${fmt(s.pi)}/mo</span></div>
+      <div class="aff-brow"><span class="aff-brow-label">Property tax (${s.taxSource})</span><span class="aff-brow-value">${fmt(s.taxMo)}/mo</span></div>
+      <div class="aff-brow"><span class="aff-brow-label">Homeowners insurance (${s.insSource})</span><span class="aff-brow-value">${fmt(s.insMo)}/mo</span></div>
+      ${s.miMo > 0 ? `<div class="aff-brow"><span class="aff-brow-label">${s.effType === 'fha' ? 'FHA MIP' : 'PMI'}</span><span class="aff-brow-value">${fmt(s.miMo)}/mo</span></div>` : ''}
+      ${s.hoaMo > 0 ? `<div class="aff-brow"><span class="aff-brow-label">HOA</span><span class="aff-brow-value">${fmt(s.hoaMo)}/mo</span></div>` : ''}
+      <div class="aff-brow sub"><span class="aff-brow-label">Total housing (PITI)</span><span class="aff-brow-value">${fmt(s.housing)}/mo</span></div>
+      ${s.debtMo > 0 ? `<div class="aff-brow"><span class="aff-brow-label">Monthly debt obligations</span><span class="aff-brow-value">${fmt(s.debtMo)}/mo</span></div>` : ''}
+      <div class="aff-brow sub"><span class="aff-brow-label">Total monthly obligations</span><span class="aff-brow-value">${fmt(s.total)}/mo</span></div>
+    `;
+
+    const tips = buildGuidance(s);
+    const wrap = document.getElementById('r-guidance-wrap');
+    if (tips.length > 0) {
+      let gh = '';
+      tips.forEach(t => {
+        gh += `<div class="aff-tip ${t.type}"><div class="aff-tip-head">${t.head}</div><p class="aff-tip-body">${t.body}</p>${t.save ? `<div class="aff-tip-save">${t.save}</div>` : ''}</div>`;
+      });
+      document.getElementById('r-guidance').innerHTML = gh;
+      wrap.style.display = 'block';
+    } else {
+      wrap.style.display = 'none';
+    }
+
+    if (isUpdate) {
+      const n = document.getElementById('update-note');
+      n.textContent = 'Updated';
+      setTimeout(() => n.textContent = '', 1500);
+    }
+
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+
+    // Update sibling handoff links with current state
+    const state = {
+      price: Math.round(s.price),
+      down: Math.round(s.downAmt),
+      loan: Math.round(s.loan),
+      rate: s.rate,
+      loantype: document.getElementById('loantype').value === 'conv' ? 'conventional' : document.getElementById('loantype').value
+    };
+    document.getElementById('sendToCashClose').href = CTHandoff.siblingUrlWithState('/cash-to-close/', state);
+    document.getElementById('sendToBuydown').href = CTHandoff.siblingUrlWithState('/buydown/', state);
+  }
+
+  // ============================================================
+  // Modals (email)
+  // ============================================================
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll('.tk-modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', e => {
+      if (e.target === bd) bd.classList.remove('open');
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.tk-modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  document.getElementById('emailResultsBtn').addEventListener('click', () => {
+    const s = calcAll();
+    if (!s) {
+      alert('Enter a home price and down payment first.');
+      return;
+    }
+    document.getElementById('emailSuccess').classList.remove('show');
+    openModal('emailModal');
+    setTimeout(() => document.getElementById('emailTo').focus(), 50);
+  });
+
+  document.getElementById('sendEmailBtn').addEventListener('click', () => {
+    const emailTo = document.getElementById('emailTo').value.trim();
+    const emailName = document.getElementById('emailName').value.trim();
+    if (!emailTo) {
+      document.getElementById('emailTo').focus();
+      return;
+    }
+
+    const s = calcAll();
+    if (!s) return;
+    const typeLabels = { conv: 'Conventional', fha: 'FHA', jumbo: 'Jumbo' };
+
+    const greeting = emailName ? 'Hi ' + emailName + ',' : 'Hi,';
+    const subject = 'Home affordability estimate: ' + fmt(s.price) + ' home';
+
+    let body = greeting + '\n\n';
+    body += 'Here is a home affordability estimate from the CT Home Loans calculator.\n\n';
+    body += '--- SCENARIO ---\n';
+    body += 'Home price:        ' + fmt(s.price) + '\n';
+    body += 'Down payment:      ' + fmt(s.downAmt) + ' (' + fmtP(s.pct) + ')\n';
+    body += 'Loan amount:       ' + fmt(s.loan) + '\n';
+    body += 'Loan type:         ' + typeLabels[s.effType] + '\n';
+    body += 'Interest rate:     ' + s.rate.toFixed(3) + '%\n';
+    body += 'State:             ' + s.state + '\n\n';
+    body += '--- ANNUAL INCOME NEEDED ---\n';
+    body += fmt(s.incNeeded) + ' / year  (' + fmt(s.incNeeded / 12) + ' / month gross)\n\n';
+    body += '--- MONTHLY PAYMENT BREAKDOWN ---\n';
+    body += 'Principal + interest:    ' + fmt(s.pi) + '\n';
+    body += 'Property tax:            ' + fmt(s.taxMo) + ' (' + s.taxSource + ')\n';
+    body += 'Homeowners insurance:    ' + fmt(s.insMo) + ' (' + s.insSource + ')\n';
+    if (s.miMo > 0) body += (s.effType === 'fha' ? 'FHA MIP' : 'PMI') + ':                ' + fmt(s.miMo) + '\n';
+    if (s.hoaMo > 0) body += 'HOA:                     ' + fmt(s.hoaMo) + '\n';
+    body += 'Total housing (PITI):    ' + fmt(s.housing) + '\n';
+    if (s.debtMo > 0) body += 'Monthly debts:           ' + fmt(s.debtMo) + '\n';
+    body += 'Total monthly:           ' + fmt(s.total) + '\n\n';
+    body += '--- NEXT STEPS ---\n';
+    body += 'Interest rate shown is for calculation purposes only, not a quote.\n';
+    body += 'For a personalized pre-qualification, contact:\n\n';
+    body += 'Chris Theall, Broker Owner\n';
+    body += 'CT Home Loans | NMLS #392202\n';
+    body += 'chris@cthomeloans.net | 602-492-3304\n';
+    body += 'https://www.cthomeloans.net\n\n';
+    body += 'CT Home Loans NMLS #2257290. Equal Housing Opportunity.\n';
+
+    const mailto = 'mailto:' + encodeURIComponent(emailTo) +
+                   '?subject=' + encodeURIComponent(subject) +
+                   '&body=' + encodeURIComponent(body) +
+                   '&cc=' + encodeURIComponent('chris@cthomeloans.net');
+
+    window.location.href = mailto;
+    document.getElementById('emailSuccess').classList.add('show');
+    setTimeout(() => closeModal('emailModal'), 1800);
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'email_results', { tool: 'affordability' });
+    }
+  });
+
+  // ============================================================
+  // Prefill from URL params
+  // ============================================================
+  function prefillFromUrl() {
+    const price = CTHandoff.getNum('price');
+    const down = CTHandoff.getNum('down');
+    const loan = CTHandoff.getNum('loan');
+    const loantype = CTHandoff.getStr('loantype');
+
+    if (price > 0) {
+      document.getElementById('url-or-price').value = fmt(price);
+      PULLED.price = price;
+    }
+    if (down > 0) {
+      document.getElementById('downamt').value = down.toLocaleString();
+    } else if (loan > 0 && price > 0) {
+      const dn = Math.max(0, price - loan);
+      document.getElementById('downamt').value = dn.toLocaleString();
+    }
+    if (loantype) {
+      const mapped = loantype === 'conventional' ? 'conv' : loantype;
+      const el = document.getElementById('loantype');
+      if (['conv', 'fha', 'jumbo'].includes(mapped)) el.value = mapped;
+    }
+
+    if (price > 0 && pm(document.getElementById('downamt').value) > 0) {
+      setTimeout(() => { onDownInput(); calculate(); }, 100);
+    }
+  }
+
+  // ============================================================
+  // Init
+  // ============================================================
+  fetchLiveRates();
+  prefillFromUrl();
+})();
+</script>
+
+</body>
+</html>

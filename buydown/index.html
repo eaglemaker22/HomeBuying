@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buydown Calculator · CT Home Loans Buyer Toolkit</title>
+<meta name="description" content="Arizona buydown calculator for temporary 1-0, 2-1, and 3-2-1 rate buydowns. See total cost, monthly payment reduction, and seller contribution limits.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/components.css">
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q3ME3FMRK0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Q3ME3FMRK0');
+</script>
+</head>
+<body>
+
+<div class="tk-wrap">
+
+  <!-- Chrome mount points -->
+  <div id="tk-header-mount"></div>
+  <div id="tk-sibling-mount"></div>
+
+  <div class="tk-grid">
+
+    <!-- ===== INPUTS ===== -->
+    <div>
+      <div class="tk-card">
+        <div class="tk-card-head">
+          <h2 class="tk-card-title">Loan details</h2>
+          <p class="tk-card-sub">Enter the loan terms. Results update as you type.</p>
+        </div>
+
+        <div class="tk-field">
+          <label class="tk-label" for="purchasePrice">Purchase price</label>
+          <div class="tk-affix tk-affix-prefix" data-prefix="$">
+            <input class="tk-input" type="text" id="purchasePrice" value="" placeholder="0" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="tk-field">
+          <label class="tk-label" for="loanAmt">Loan amount</label>
+          <div class="tk-affix tk-affix-prefix" data-prefix="$">
+            <input class="tk-input" type="text" id="loanAmt" value="" placeholder="0" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="tk-field-row">
+          <div>
+            <label class="tk-label" for="rate">Note interest rate</label>
+            <div class="tk-affix tk-affix-suffix" data-suffix="%">
+              <input class="tk-input" type="number" id="rate" value="6.25" min="1" max="15" step="0.125">
+            </div>
+          </div>
+          <div>
+            <label class="tk-label" for="term">Loan term</label>
+            <select class="tk-select" id="term">
+              <option value="30" selected>30 years</option>
+              <option value="25">25 years</option>
+              <option value="20">20 years</option>
+              <option value="15">15 years</option>
+            </select>
+          </div>
+        </div>
+        <p class="tk-field-footnote" style="margin-top: -8px; margin-bottom: var(--s-4);">Rate shown is for calculator purposes only, not a quote.</p>
+
+        <div class="tk-field">
+          <label class="tk-label">Buydown type <span class="tk-tooltip" data-tip="1-0 reduces rate by 1% for year 1. 2-1 reduces by 2% year 1, 1% year 2. 3-2-1 reduces by 3%/2%/1% over three years.">i</span></label>
+          <div class="tk-pills pills-3">
+            <div class="tk-pill">
+              <input type="radio" name="bdType" id="bd-10" value="1-0" checked>
+              <label for="bd-10" class="tk-pill-display">
+                <span class="tk-pill-display-num">1-0</span>
+                <span class="tk-pill-display-sub">1-year</span>
+              </label>
+            </div>
+            <div class="tk-pill">
+              <input type="radio" name="bdType" id="bd-21" value="2-1">
+              <label for="bd-21" class="tk-pill-display">
+                <span class="tk-pill-display-num">2-1</span>
+                <span class="tk-pill-display-sub">2-year</span>
+              </label>
+            </div>
+            <div class="tk-pill">
+              <input type="radio" name="bdType" id="bd-321" value="3-2-1">
+              <label for="bd-321" class="tk-pill-display">
+                <span class="tk-pill-display-num">3-2-1</span>
+                <span class="tk-pill-display-sub">3-year</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="tk-field" style="margin-bottom: 0;">
+          <label class="tk-label">Property type</label>
+          <div class="tk-pills pills-2">
+            <div class="tk-pill">
+              <input type="radio" name="propType" id="pt-primary" value="primary" checked>
+              <label for="pt-primary">Primary residence</label>
+            </div>
+            <div class="tk-pill">
+              <input type="radio" name="propType" id="pt-second" value="second">
+              <label for="pt-second">Second home</label>
+            </div>
+          </div>
+          <div class="tk-status danger" style="margin-top: var(--s-3);">
+            <span class="tk-status-icon">!</span>
+            <div>Temporary buydowns are <strong>not available on investment properties</strong>.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== RESULTS ===== -->
+    <div class="tk-stack">
+
+      <!-- Empty state -->
+      <div id="emptyState" class="tk-empty">
+        <div class="tk-empty-title">Enter the purchase price and loan amount.</div>
+        <p class="tk-empty-body">Payment breakdown and seller contribution check will appear here.</p>
+      </div>
+
+      <!-- Results (hidden until inputs complete) -->
+      <div id="results" style="display: none;">
+
+        <div class="tk-stack">
+
+          <!-- Hero: buydown cost -->
+          <div class="tk-card-hero">
+            <div class="tk-card-hero-top">
+              <div>
+                <div class="tk-card-hero-eyebrow">Buydown cost for the offer</div>
+                <div class="tk-card-hero-title">Total subsidy amount</div>
+                <div class="tk-card-hero-sub">Amount sellers contribute to pay down the buyer's rate</div>
+              </div>
+              <div class="tk-card-hero-amount" id="heroAmount">$0</div>
+            </div>
+            <div class="tk-card-hero-footnote">
+              Equivalent to <strong id="heroPoints">0.00 discount points</strong>
+              &middot; <strong id="heroType">1-0 buydown</strong>
+              &middot; Year 1 payment saves <strong id="heroSavings">$0/mo</strong>
+            </div>
+          </div>
+
+          <!-- Action row -->
+          <div class="tk-action-row">
+            <button type="button" class="tk-action-card" id="copyCostBtn">
+              <span class="tk-action-card-icon">⧉</span>
+              <span class="tk-action-card-title">Copy cost to clipboard</span>
+              <span class="tk-action-card-sub">Paste into offer or notes</span>
+            </button>
+            <a class="tk-action-card" id="sendToCashClose" href="/cash-to-close/">
+              <span class="tk-action-card-icon">&rarr;</span>
+              <span class="tk-action-card-title">Add to Cash to Close</span>
+              <span class="tk-action-card-sub">Flow into buyer's total</span>
+            </a>
+            <button type="button" class="tk-action-card" id="emailResultsBtn">
+              <span class="tk-action-card-icon">&#9993;</span>
+              <span class="tk-action-card-title">Email my results</span>
+              <span class="tk-action-card-sub">Send estimate to any address</span>
+            </button>
+          </div>
+
+          <!-- Seller contribution check -->
+          <div class="tk-card">
+            <div class="tk-card-head" style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-3); flex-wrap: wrap;">
+              <div>
+                <h3 class="tk-card-title">Seller contribution check</h3>
+                <p class="tk-card-sub">Whether the subsidy fits within agency limits for this scenario.</p>
+              </div>
+              <span class="tk-status-badge ok" id="contribStatus">Fits within limits</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3);" id="contribGrid">
+              <!-- Cards injected by JS -->
+            </div>
+
+            <p style="font-family: var(--font-serif); font-size: 12px; color: var(--ink-mute); line-height: 1.6; margin: var(--s-4) 0 0; padding-top: var(--s-4); border-top: 1px solid var(--line-subtle);">
+              Limits are percentages of purchase price or appraised value, whichever is lower. Qualification uses the full note rate payment, not the reduced buydown rate.
+            </p>
+          </div>
+
+          <!-- Year by year breakdown -->
+          <div class="tk-card">
+            <div class="tk-card-head">
+              <h3 class="tk-card-title">Year-by-year payments</h3>
+              <p class="tk-card-sub">What the buyer pays each year, with the subsidy filling the gap.</p>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="tk-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th>Rate</th>
+                    <th>Monthly P&amp;I</th>
+                    <th>Saves vs. note rate</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="tk-cta-row">
+        <a class="tk-btn tk-btn-primary" href="mailto:chris@cthomeloans.net?subject=Buydown%20Analysis%20Request">Get a personalized quote</a>
+        <button class="tk-btn tk-btn-secondary" onclick="window.print()">Print / save as PDF</button>
+      </div>
+
+      <div id="tk-disclaimer-mount"></div>
+
+    </div>
+  </div>
+
+  <div id="tk-footer-mount"></div>
+
+</div>
+
+<!-- Email modal -->
+<div class="tk-modal-backdrop" id="emailModal" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
+  <div class="tk-modal">
+    <div class="tk-modal-head">
+      <h3 class="tk-modal-title" id="emailModalTitle">Email my results</h3>
+      <button class="tk-modal-close" data-close-modal="emailModal" aria-label="Close">&times;</button>
+    </div>
+    <p class="tk-modal-body">Enter an email address. Your default email client will open with the full buydown estimate populated, ready to send.</p>
+
+    <div class="tk-field">
+      <label class="tk-label" for="emailTo">Send to</label>
+      <input class="tk-input" type="email" id="emailTo" placeholder="name@example.com" autocomplete="email">
+    </div>
+    <div class="tk-field">
+      <label class="tk-label" for="emailName">Your name <span class="tk-label-hint">optional</span></label>
+      <input class="tk-input" type="text" id="emailName" placeholder="Jane Buyer" autocomplete="name">
+    </div>
+
+    <div class="tk-modal-success" id="emailSuccess">Your email client should open with the estimate ready to send.</div>
+
+    <div class="tk-modal-actions">
+      <button class="tk-btn tk-btn-ghost" data-close-modal="emailModal">Cancel</button>
+      <button class="tk-btn tk-btn-primary" id="sendEmailBtn">Open email</button>
+    </div>
+  </div>
+</div>
+
+<script src="/shared/handoff.js"></script>
+<script src="/shared/chrome.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  // ============================================================
+  // Mount chrome
+  // ============================================================
+  CTChrome.mountAll('buydown');
+
+  // ============================================================
+  // Helpers
+  // ============================================================
+  const $ = id => document.getElementById(id);
+
+  const fmt = n => {
+    if (!isFinite(n)) return '$0';
+    return '$' + Math.round(n).toLocaleString();
+  };
+
+  const fmtCents = n => {
+    if (!isFinite(n)) return '$0.00';
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  const parseMoney = v => {
+    if (typeof v === 'number') return v;
+    if (!v) return 0;
+    const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+    return isNaN(n) ? 0 : n;
+  };
+
+  const formatMoneyInput = el => {
+    const n = parseMoney(el.value);
+    el.value = n ? n.toLocaleString() : '';
+  };
+
+  function monthlyPmt(principal, annualRate, years) {
+    if (principal <= 0) return 0;
+    if (annualRate <= 0) return principal / (years * 12);
+    const r = annualRate / 100 / 12;
+    const n = years * 12;
+    return principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+  }
+
+  // ============================================================
+  // Buydown schedule + seller contribution limits
+  // ============================================================
+  function getSchedule(type) {
+    if (type === '1-0') return [{ year: 1, reduction: 1 }];
+    if (type === '2-1') return [{ year: 1, reduction: 2 }, { year: 2, reduction: 1 }];
+    return [{ year: 1, reduction: 3 }, { year: 2, reduction: 2 }, { year: 3, reduction: 1 }];
+  }
+
+  function getContribLimits(propType, downPct) {
+    if (propType === 'primary') {
+      if (downPct < 10) return { conv: 3, fha: 6 };
+      if (downPct < 25) return { conv: 6, fha: 6 };
+      return { conv: 9, fha: 6 };
+    } else {
+      if (downPct < 25) return { conv: 6, fha: null };
+      return { conv: 9, fha: null };
+    }
+  }
+
+  // ============================================================
+  // State
+  // ============================================================
+  let lastCost = 0;
+  let lastState = null;
+
+  // ============================================================
+  // Core calculation
+  // ============================================================
+  function calculate() {
+    const purchasePrice = parseMoney($('purchasePrice').value);
+    const loan = parseMoney($('loanAmt').value);
+    const rate = parseFloat($('rate').value) || 0;
+    const term = parseInt($('term').value);
+    const propType = document.querySelector('input[name="propType"]:checked').value;
+    const bdType = document.querySelector('input[name="bdType"]:checked').value;
+
+    // Empty state
+    if (purchasePrice <= 0 || loan <= 0 || rate <= 0) {
+      $('emptyState').style.display = 'block';
+      $('results').style.display = 'none';
+      return;
+    }
+
+    $('emptyState').style.display = 'none';
+    $('results').style.display = 'block';
+
+    const fullPmt = monthlyPmt(loan, rate, term);
+    const schedule = getSchedule(bdType);
+    let totalSubsidy = 0;
+    let yr1Savings = 0;
+
+    const paymentBody = $('paymentBody');
+    paymentBody.innerHTML = '';
+
+    schedule.forEach((s, idx) => {
+      const reducedRate = rate - s.reduction;
+      const subPmt = monthlyPmt(loan, reducedRate, term);
+      const monthlyDiff = fullPmt - subPmt;
+      const annual = monthlyDiff * 12;
+      totalSubsidy += annual;
+      if (idx === 0) yr1Savings = monthlyDiff;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><span class="tk-badge">Year ' + s.year + '</span> ' + reducedRate.toFixed(3) + '%</td>' +
+        '<td>' + reducedRate.toFixed(3) + '%</td>' +
+        '<td>' + fmtCents(subPmt) + '</td>' +
+        '<td class="savings">' + fmtCents(monthlyDiff) + '/mo</td>';
+      paymentBody.appendChild(tr);
+    });
+
+    // Remaining years row
+    const remTr = document.createElement('tr');
+    remTr.className = 'highlighted';
+    remTr.innerHTML =
+      '<td><span class="tk-badge badge-neutral">Years ' + (schedule.length + 1) + '&ndash;' + term + '</span> Note rate</td>' +
+      '<td>' + rate.toFixed(3) + '%</td>' +
+      '<td>' + fmtCents(fullPmt) + '</td>' +
+      '<td class="muted">&mdash;</td>';
+    paymentBody.appendChild(remTr);
+
+    // Hero
+    const points = (totalSubsidy / loan) * 100;
+    lastCost = totalSubsidy;
+
+    $('heroAmount').textContent = fmt(totalSubsidy);
+    $('heroPoints').textContent = points.toFixed(2) + ' discount points';
+    $('heroType').textContent = bdType + ' buydown';
+    $('heroSavings').textContent = fmtCents(yr1Savings) + '/mo';
+
+    // Contribution check
+    const downAmt = purchasePrice - loan;
+    const downPct = purchasePrice > 0 ? ((downAmt / purchasePrice) * 100) : 0;
+    const limits = getContribLimits(propType, downPct);
+    const convMax = purchasePrice * (limits.conv / 100);
+    const fhaMax = limits.fha !== null ? purchasePrice * (limits.fha / 100) : null;
+    const convOk = totalSubsidy <= convMax;
+    const fhaOk = fhaMax !== null ? totalSubsidy <= fhaMax : null;
+
+    const anyOk = convOk || fhaOk === true;
+    const statusBadge = $('contribStatus');
+    if (anyOk) {
+      statusBadge.textContent = 'Fits within limits';
+      statusBadge.className = 'tk-status-badge ok';
+    } else {
+      statusBadge.textContent = 'May exceed limits';
+      statusBadge.className = 'tk-status-badge warn';
+    }
+
+    renderContribGrid(propType, downPct, limits, convMax, fhaMax, convOk, fhaOk, totalSubsidy);
+
+    // Update sibling link with state
+    const state = {
+      price: Math.round(purchasePrice),
+      loan: Math.round(loan),
+      rate: rate,
+      buydown: Math.round(totalSubsidy)
+    };
+    lastState = state;
+
+    $('sendToCashClose').href = CTHandoff.siblingUrlWithState('/cash-to-close/', state);
+  }
+
+  function renderContribGrid(propType, downPct, limits, convMax, fhaMax, convOk, fhaOk, totalSubsidy) {
+    const grid = $('contribGrid');
+    const propLabel = propType === 'primary' ? 'Primary residence' : 'Second home';
+
+    function card(label, value, note, state) {
+      const cls = state === 'exceeds' ? 'tk-card' : (state === 'na' ? 'tk-card' : 'tk-card');
+      const bg = state === 'exceeds' ? 'var(--warn-bg)'
+        : state === 'na' ? 'var(--surface)'
+        : 'var(--surface-warm)';
+      const border = state === 'exceeds' ? 'var(--warn-border)'
+        : state === 'na' ? 'var(--line-strong)'
+        : 'var(--line)';
+      const borderStyle = state === 'na' ? 'dashed' : 'solid';
+      const valueColor = state === 'na' ? 'var(--ink-ghost)' : 'var(--navy)';
+      const valueSize = state === 'na' ? '16px' : '22px';
+      const noteColor = state === 'exceeds' ? 'var(--warn-text)' : 'var(--ink-mute)';
+      const noteWeight = state === 'exceeds' ? '600' : '400';
+
+      return `
+        <div style="background: ${bg}; border: 1px ${borderStyle} ${border}; border-radius: var(--r-md); padding: 12px 14px;">
+          <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 4px;">${label}</div>
+          <div style="font-family: var(--font-display); font-size: ${valueSize}; font-weight: 700; color: ${valueColor}; font-variant-numeric: tabular-nums; line-height: 1.15; margin-bottom: 3px;">${value}</div>
+          <div style="font-family: var(--font-sans); font-size: 11px; color: ${noteColor}; font-weight: ${noteWeight};">${note}</div>
+        </div>
+      `;
+    }
+
+    let html = '';
+    // Scenario card
+    html += card(
+      'Scenario',
+      propLabel,
+      downPct.toFixed(1) + '% down payment',
+      'normal'
+    );
+
+    // Conventional card
+    html += card(
+      'Conventional max (' + limits.conv + '%)',
+      fmt(convMax),
+      convOk ? 'Subsidy of ' + fmt(totalSubsidy) + ' fits' : 'Exceeds by ' + fmt(totalSubsidy - convMax),
+      convOk ? 'normal' : 'exceeds'
+    );
+
+    // FHA card
+    if (limits.fha !== null) {
+      html += card(
+        'FHA max (' + limits.fha + '%)',
+        fmt(fhaMax),
+        fhaOk ? 'Subsidy of ' + fmt(totalSubsidy) + ' fits' : 'Exceeds by ' + fmt(totalSubsidy - fhaMax),
+        fhaOk ? 'normal' : 'exceeds'
+      );
+    } else {
+      html += card(
+        'FHA',
+        'Not available',
+        'FHA not allowed on second homes',
+        'na'
+      );
+    }
+
+    grid.innerHTML = html;
+  }
+
+  // ============================================================
+  // Auto-default loan amount to 80% of price
+  // ============================================================
+  function syncLoanFromPrice() {
+    const price = parseMoney($('purchasePrice').value);
+    const loanEl = $('loanAmt');
+    if (price > 0 && (parseMoney(loanEl.value) === 0) && !loanEl.dataset.touched) {
+      loanEl.value = Math.round(price * 0.8).toLocaleString();
+    }
+  }
+
+  // ============================================================
+  // Prefill from URL params
+  // ============================================================
+  function prefillFromUrl() {
+    const price = CTHandoff.getNum('price');
+    const loan = CTHandoff.getNum('loan');
+    const rate = CTHandoff.getNum('rate');
+    const term = CTHandoff.getNum('term');
+
+    if (price > 0) $('purchasePrice').value = price.toLocaleString();
+    if (loan > 0) {
+      $('loanAmt').value = loan.toLocaleString();
+      $('loanAmt').dataset.touched = '1';
+    } else if (price > 0) {
+      syncLoanFromPrice();
+    }
+    if (rate > 0) $('rate').value = rate;
+    if (term > 0) $('term').value = term;
+  }
+
+  // ============================================================
+  // Events
+  // ============================================================
+  const debounce = (fn, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
+  const recalc = debounce(calculate, 60);
+
+  ['purchasePrice', 'loanAmt'].forEach(id => {
+    const el = $(id);
+    el.addEventListener('input', () => {
+      if (id === 'purchasePrice') syncLoanFromPrice();
+      if (id === 'loanAmt') $('loanAmt').dataset.touched = '1';
+      recalc();
+    });
+    el.addEventListener('blur', () => formatMoneyInput(el));
+  });
+
+  ['rate', 'term'].forEach(id => {
+    $(id).addEventListener('input', recalc);
+  });
+
+  document.querySelectorAll('input[name="propType"], input[name="bdType"]').forEach(el => {
+    el.addEventListener('change', recalc);
+  });
+
+  // ============================================================
+  // Copy cost to clipboard
+  // ============================================================
+  $('copyCostBtn').addEventListener('click', async () => {
+    const btn = $('copyCostBtn');
+    const costText = Math.round(lastCost).toLocaleString();
+    const value = '$' + costText;
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch (e) {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+    btn.classList.add('copied');
+    const originalHTML = btn.innerHTML;
+    btn.innerHTML = '<span class="tk-action-card-icon">&check;</span><span class="tk-action-card-title">Copied ' + value + '</span><span class="tk-action-card-sub">Ready to paste</span>';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = originalHTML;
+    }, 2200);
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'copy_buydown_cost', { tool: 'buydown', amount: lastCost });
+    }
+  });
+
+  // ============================================================
+  // Modal handling
+  // ============================================================
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll('.tk-modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', e => {
+      if (e.target === bd) bd.classList.remove('open');
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.tk-modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  // ============================================================
+  // Email results
+  // ============================================================
+  $('emailResultsBtn').addEventListener('click', () => {
+    if (lastCost <= 0) {
+      alert('Enter a purchase price and loan amount first.');
+      return;
+    }
+    $('emailSuccess').classList.remove('show');
+    openModal('emailModal');
+    setTimeout(() => $('emailTo').focus(), 50);
+  });
+
+  $('sendEmailBtn').addEventListener('click', () => {
+    const emailTo = $('emailTo').value.trim();
+    const emailName = $('emailName').value.trim();
+    if (!emailTo) {
+      $('emailTo').focus();
+      return;
+    }
+
+    const purchasePrice = parseMoney($('purchasePrice').value);
+    const loan = parseMoney($('loanAmt').value);
+    const rate = $('rate').value;
+    const term = $('term').value;
+    const bdType = document.querySelector('input[name="bdType"]:checked').value;
+    const propType = document.querySelector('input[name="propType"]:checked').value;
+    const propLabel = propType === 'primary' ? 'Primary residence' : 'Second home';
+
+    const greeting = emailName ? 'Hi ' + emailName + ',' : 'Hi,';
+    const subject = 'Arizona buydown estimate: ' + bdType + ' on a ' + fmt(purchasePrice) + ' purchase';
+
+    let body = greeting + '\n\n';
+    body += 'Here is a temporary rate buydown estimate from the CT Home Loans buydown calculator.\n\n';
+    body += '--- SCENARIO ---\n';
+    body += 'Purchase price:    ' + fmt(purchasePrice) + '\n';
+    body += 'Loan amount:       ' + fmt(loan) + '\n';
+    body += 'Note rate:         ' + rate + '%\n';
+    body += 'Term:              ' + term + ' years\n';
+    body += 'Property type:     ' + propLabel + '\n';
+    body += 'Buydown type:      ' + bdType + '\n\n';
+    body += '--- BUYDOWN COST FOR OFFER ---\n';
+    body += fmt(lastCost) + ' (' + ((lastCost / loan) * 100).toFixed(2) + ' discount points)\n\n';
+    body += '--- YEAR BY YEAR PAYMENTS ---\n';
+
+    const fullPmt = monthlyPmt(loan, parseFloat(rate), parseInt(term));
+    getSchedule(bdType).forEach(s => {
+      const reducedRate = parseFloat(rate) - s.reduction;
+      const subPmt = monthlyPmt(loan, reducedRate, parseInt(term));
+      const diff = fullPmt - subPmt;
+      body += 'Year ' + s.year + ' (' + reducedRate.toFixed(3) + '%): ' + fmtCents(subPmt) + '/mo (saves ' + fmtCents(diff) + '/mo)\n';
+    });
+    body += 'Note rate (' + parseFloat(rate).toFixed(3) + '%): ' + fmtCents(fullPmt) + '/mo for remaining years\n\n';
+    body += '--- NEXT STEPS ---\n';
+    body += 'Interest rate shown is for calculation purposes only, not a quote.\n';
+    body += 'For a personalized Loan Estimate, contact:\n\n';
+    body += 'Chris Theall, Broker Owner\n';
+    body += 'CT Home Loans | NMLS #392202\n';
+    body += 'chris@cthomeloans.net | 602-492-3304\n';
+    body += 'https://www.cthomeloans.net\n\n';
+    body += 'CT Home Loans NMLS #2257290. Equal Housing Opportunity.\n';
+
+    const mailto = 'mailto:' + encodeURIComponent(emailTo) +
+                   '?subject=' + encodeURIComponent(subject) +
+                   '&body=' + encodeURIComponent(body) +
+                   '&cc=' + encodeURIComponent('chris@cthomeloans.net');
+
+    window.location.href = mailto;
+    $('emailSuccess').classList.add('show');
+    setTimeout(() => closeModal('emailModal'), 1800);
+
+    if (typeof gtag === 'function') {
+      gtag('event', 'email_results', { tool: 'buydown' });
+    }
+  });
+
+  // ============================================================
+  // Init
+  // ============================================================
+  prefillFromUrl();
+  calculate();
+})();
+</script>
+
+</body>
+</html>

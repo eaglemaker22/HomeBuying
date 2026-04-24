@@ -1,0 +1,82 @@
+/* ============================================================
+   CT Home Loans Buyer Toolkit · Design Tokens
+   Version 1.0 · Phase 1
+   ============================================================ */
+
+:root {
+  /* === Surfaces === */
+  --surface:        #f4f1ea;
+  --surface-warm:   #faf7f0;
+  --surface-paper:  #ffffff;
+
+  /* === Ink === */
+  --ink:            #0f1419;
+  --ink-soft:       #4a5058;
+  --ink-mute:       #7a818a;
+  --ink-ghost:      #aab0b8;
+
+  /* === Lines === */
+  --line:           #e2ddd2;
+  --line-strong:    #c9c2b3;
+  --line-subtle:    #eeeae0;
+
+  /* === Brand === */
+  --navy:           #1B3A5C;
+  --navy-dark:      #122940;
+  --navy-deep:      #0b1a2b;
+  --teal:           #3A8C8C;
+  --teal-dark:      #2f7373;
+  --teal-soft:      #e6f0ef;
+
+  /* === Semantic === */
+  --ok-text:        #0F6E56;
+  --ok-bg:          #eaf5f0;
+  --ok-border:      #9fcea0;
+  --warn-text:      #8a5a00;
+  --warn-bg:        #fff7e6;
+  --warn-border:    #f2c94c;
+  --danger-text:    #8a2a23;
+  --danger-bg:      #fce8e6;
+  --danger-border:  #e88a84;
+  --info-text:      #1a4876;
+  --info-bg:        #eaf0f7;
+  --info-border:    #a8c0dc;
+
+  /* === Typography === */
+  --font-display:   'Libre Baskerville', 'Newsreader', Georgia, serif;
+  --font-serif:     'Newsreader', Georgia, serif;
+  --font-sans:      'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:      'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  /* === Spacing === */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+  --s-10: 72px;
+
+  /* === Radii === */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-full: 9999px;
+
+  /* === Shadows === */
+  --shadow-sm:    0 1px 2px rgba(15, 20, 25, 0.04);
+  --shadow-md:    0 4px 12px rgba(15, 20, 25, 0.06);
+  --shadow-hero:  0 20px 60px rgba(15, 20, 25, 0.18);
+  --shadow-focus: 0 0 0 3px rgba(58, 140, 140, 0.18);
+
+  /* === Timing === */
+  --t-fast:   120ms;
+  --t-med:    180ms;
+  --t-slow:   280ms;
+  --ease:     cubic-bezier(0.2, 0.8, 0.2, 1);
+}

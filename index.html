@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CT Home Loans Buyer Toolkit · Arizona</title>
+<meta name="description" content="Three calculators for Arizona home buyers and realtors: home affordability, cash to close, and temporary rate buydown. Built by Chris Theall, NMLS #392202.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/components.css">
+
+<style>
+  .hub-hero {
+    padding: var(--s-10) 0 var(--s-9);
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--s-9);
+  }
+
+  .hub-hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: var(--s-4);
+  }
+
+  .hub-hero h1 {
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+    margin: 0 0 var(--s-4);
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hub-hero h1 em {
+    font-style: italic;
+    color: var(--teal);
+    font-weight: 400;
+  }
+
+  .hub-hero p {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    .hub-hero { padding: var(--s-8) 0 var(--s-7); }
+    .hub-hero h1 { font-size: 38px; }
+    .hub-hero p { font-size: 16px; }
+  }
+
+  .hub-tools {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-5);
+    margin-bottom: var(--s-9);
+  }
+
+  @media (max-width: 860px) {
+    .hub-tools { grid-template-columns: 1fr; gap: var(--s-4); }
+  }
+
+  .hub-tool {
+    background: var(--surface-paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: var(--s-7) var(--s-6) var(--s-6);
+    text-decoration: none;
+    color: var(--ink);
+    transition: all var(--t-med) var(--ease);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hub-tool:hover {
+    border-color: var(--teal);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .hub-tool::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--teal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t-med) var(--ease);
+  }
+
+  .hub-tool:hover::before {
+    transform: scaleX(1);
+  }
+
+  .hub-tool-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--teal);
+    letter-spacing: 0.12em;
+    margin-bottom: var(--s-4);
+  }
+
+  .hub-tool-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--s-3);
+  }
+
+  .hub-tool-title em {
+    font-style: italic;
+    color: var(--teal);
+    font-weight: 400;
+  }
+
+  .hub-tool-desc {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 var(--s-5);
+    flex: 1;
+  }
+
+  .hub-tool-cta {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hub-tool-cta-arrow {
+    font-family: var(--font-serif);
+    transition: transform var(--t-fast);
+  }
+
+  .hub-tool:hover .hub-tool-cta-arrow {
+    transform: translateX(3px);
+  }
+
+  .hub-about {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+    padding: var(--s-7) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hub-about h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+    margin: 0 0 var(--s-4);
+  }
+
+  .hub-about h2 em {
+    font-style: italic;
+    color: var(--teal);
+    font-weight: 400;
+  }
+
+  .hub-about p {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin: 0 0 var(--s-3);
+  }
+
+  .hub-about p:last-child {
+    margin-bottom: 0;
+  }
+
+  .hub-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--s-4) 0 var(--s-6);
+  }
+
+  .hub-brand-logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  .hub-brand-logo em {
+    font-style: italic;
+    color: var(--teal);
+    font-weight: 400;
+  }
+
+  .hub-brand-contact {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-mute);
+    text-decoration: none;
+  }
+
+  .hub-brand-contact:hover { color: var(--teal); }
+
+  .hub-cta-row {
+    display: flex;
+    gap: var(--s-3);
+    justify-content: center;
+    margin-top: var(--s-5);
+  }
+
+  @media (max-width: 480px) {
+    .hub-cta-row { flex-direction: column; }
+    .hub-cta-row .tk-btn { width: 100%; }
+  }
+</style>
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q3ME3FMRK0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Q3ME3FMRK0');
+</script>
+</head>
+<body>
+
+<div class="tk-wrap">
+
+  <header class="hub-brand">
+    <a class="hub-brand-logo" href="/">CT <em>Toolkit</em></a>
+    <a class="hub-brand-contact" href="tel:6024923304">602-492-3304 &middot; chris@cthomeloans.net</a>
+  </header>
+
+  <section class="hub-hero">
+    <div class="hub-hero-eyebrow">Arizona &middot; Phoenix metro</div>
+    <h1>Three calculators for <em>buying a home.</em></h1>
+    <p>Built for Arizona realtors writing offers and buyers planning ahead. Calibrated from actual closings, not national averages.</p>
+  </section>
+
+  <section class="hub-tools">
+    <a href="/affordability/" class="hub-tool">
+      <div class="hub-tool-num">01</div>
+      <h2 class="hub-tool-title">Home <em>affordability</em></h2>
+      <p class="hub-tool-desc">Paste a Zillow listing or enter a price. See the annual income needed to qualify, with tips on how to lower the required income.</p>
+      <span class="hub-tool-cta">Calculate income needed <span class="hub-tool-cta-arrow">&rarr;</span></span>
+    </a>
+
+    <a href="/cash-to-close/" class="hub-tool">
+      <div class="hub-tool-num">02</div>
+      <h2 class="hub-tool-title">Cash to <em>close</em></h2>
+      <p class="hub-tool-desc">Arizona-calibrated closing cost ranges and total funds needed at closing. Built for realtors writing offers.</p>
+      <span class="hub-tool-cta">See closing costs <span class="hub-tool-cta-arrow">&rarr;</span></span>
+    </a>
+
+    <a href="/buydown/" class="hub-tool">
+      <div class="hub-tool-num">03</div>
+      <h2 class="hub-tool-title">Temporary <em>buydown</em></h2>
+      <p class="hub-tool-desc">What a 1-0, 2-1, or 3-2-1 buydown costs, how it reduces early payments, and whether it fits within seller contribution limits.</p>
+      <span class="hub-tool-cta">Run a buydown <span class="hub-tool-cta-arrow">&rarr;</span></span>
+    </a>
+  </section>
+
+  <section class="hub-about">
+    <h2>Built by <em>one person,</em> not a vendor.</h2>
+    <p>I'm Chris Theall, an independent mortgage broker in Glendale, Arizona. Twenty-three years, over ten thousand transactions, and every one handled personally. These calculators exist because the big-lender ones are generic. Mine are calibrated from the actual closings I run in Maricopa County every month.</p>
+    <p>Realtor? Use these with your clients. If you'd like a co-branded version with your contact info, get in touch.</p>
+    <div class="hub-cta-row">
+      <a class="tk-btn tk-btn-primary" href="mailto:chris@cthomeloans.net?subject=Pre-Qualification%20Request">Get pre-qualified</a>
+      <a class="tk-btn tk-btn-secondary" href="https://www.cthomeloans.net">Visit CT Home Loans</a>
+    </div>
+  </section>
+
+  <div id="tk-disclaimer-mount" style="margin-top: var(--s-6);"></div>
+  <div id="tk-footer-mount"></div>
+
+</div>
+
+<script src="/shared/handoff.js"></script>
+<script src="/shared/chrome.js"></script>
+<script>
+  CTChrome.mountDisclaimer();
+  CTChrome.mountFooter();
+</script>
+
+</body>
+</html>
